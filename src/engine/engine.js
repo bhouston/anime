@@ -128,6 +128,7 @@ class Engine extends Clock {
   // Getter and setter for speed
   /**
    * @returns {number}
+   * @ensures Object.is(result, this._speed)
    */
   get speed() {
     return this._speed;

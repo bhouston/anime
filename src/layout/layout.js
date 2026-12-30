@@ -685,6 +685,8 @@ const setElementSize = ($el, properties) => {
  * @param  {number} scaleX
  * @param  {number} scaleY
  * @return {boolean}
+ * @requires scaleY !== 0
+ * @ensures result === (0.99 < scaleX / scaleY && scaleX / scaleY < 1.01)
  */
 const keepsRatio = (scaleX, scaleY) => {
   const ratio = scaleX / scaleY;

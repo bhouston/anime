@@ -6,6 +6,9 @@ const noop = () => {};
  * @param  {number} width
  * @param  {number} height
  * @return {{ top: number, right: number, bottom: number, left: number }}
+ * @requires Math.abs(x) <= 1e9 && Math.abs(y) <= 1e9 && 0 <= width && width <= 1e9 && 0 <= height && height <= 1e9
+ * @ensures top: Object.is(result.top, y)
+ * @ensures vertical: result.top <= result.bottom
  */
 const boxToRect = (x, y, width, height) => ({
   top: y,

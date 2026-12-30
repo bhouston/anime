@@ -56,6 +56,8 @@ function getOpacity(o) {
 /**
  * @param {{ x: number, y: number, z: number }} s
  * @return {boolean}
+ * @requires !Number.isNaN(s.x) && !Number.isNaN(s.y) && !Number.isNaN(s.z)
+ * @ensures result === (s.x !== 0 && s.y !== 0 && s.z !== 0)
  */
 const hasScale = (s) => !!(s.x && s.y && s.z);
 

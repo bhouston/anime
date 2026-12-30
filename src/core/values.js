@@ -203,6 +203,9 @@ export const getOriginalAnimatableValue = (target, propName, tweenType, inlineVa
  * @param  {number} y
  * @param  {string} operator
  * @return {number}
+ * @ensures minus: implies(operator === '-', Object.is(result, x - y))
+ * @ensures plus: implies(operator === '+', Object.is(result, x + y))
+ * @ensures times: implies(operator !== '-' && operator !== '+', Object.is(result, x * y))
  */
 export const getRelativeValue = (x, y, operator) => {
   return operator === '-' ? x - y :

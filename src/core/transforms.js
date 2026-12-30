@@ -82,6 +82,7 @@ export const parseInlineTransforms = (target, propName, inlineValueStore) => {
  *
  * @param {{ perspective?: string, translateX?: string, translateY?: string, translateZ?: string, rotate?: string, rotateX?: string, rotateY?: string, rotateZ?: string, rotate3d?: string, scale?: string, scaleX?: string, scaleY?: string, scaleZ?: string, skew?: string, skewX?: string, skewY?: string, matrix?: string, matrix3d?: string }} props
  * @return {string}
+ * @ensures perspective: implies(props.perspective !== undefined, result.length > 0)
  */
 export const buildTransformString = (props) => {
   // Read each transform by name, a keyed loop over validTransforms cost 19 to 26 percent on CSS transform updates.

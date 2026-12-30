@@ -25,6 +25,8 @@ import {
  * @param  {number} c
  * @param  {number} d
  * @return {number}
+ * @requires Math.abs(a) <= 1e6 && Math.abs(b) <= 1e6 && Math.abs(c) <= 1e6 && Math.abs(d) <= 1e6
+ * @ensures zero: implies(a === 0 && b === 0 && c === 0 && d === 0, result === 0)
  */
 const matrixScale = (a, b, c, d) => {
   const scaleX = Math.sqrt(a * a + b * b);

@@ -11,6 +11,9 @@ import {
  * @param  {number} index
  * @param  {number} count
  * @return {number}
+ * @requires Number.isInteger(index) && Number.isInteger(count) && 0 <= index && index < count && 2 <= count && count <= 1e6
+ * @ensures number: !Number.isNaN(result)
+ * @ensures first: implies(index === 0, result === 0)
  */
 const pointPosition = (index, count) => index / (count - 1);
 

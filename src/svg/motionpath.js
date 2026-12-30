@@ -24,6 +24,9 @@ import {
  * @param  {number} point
  * @param  {number} totalLength
  * @return {number}
+ * @requires !Number.isNaN(point) && totalLength >= 0
+ * @ensures inRange: 0 <= result && result <= totalLength
+ * @ensures unchanged: implies(0 <= point && point <= totalLength, result === point)
  */
 const clampLength = (point, totalLength) => Math.max(0, Math.min(point, totalLength));
 

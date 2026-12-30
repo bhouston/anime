@@ -42,6 +42,8 @@ const hexToRgba = hexValue => {
  * @param  {number} q
  * @param  {number} t
  * @return {number}
+ * @requires -1 <= t && t <= 2 && 0 <= p && p <= 1 && 0 <= q && q <= 1
+ * @ensures upper: implies(1 / 6 <= t && t < 1 / 2, result === q)
  */
 const hue2rgb = (p, q, t) => {
   if (t < 0) t += 1;
@@ -75,6 +77,11 @@ const hslChannelsToRgba = (h, s, l, alpha) => {
  * Gamma encoded sRGB channel 0-1 -> channel 0-255, clipped to the sRGB gamut
  * @param  {number} c
  * @return {number}
+ * @requires !Number.isNaN(c)
+ * @ensures inRange: 0 <= result && result <= 255
+ * @ensures whole: Number.isInteger(result)
+ * @ensures off: implies(c <= 0, result === 0)
+ * @ensures full: implies(c >= 1, result === 255)
  */
 const srgbChannel = c => Math.round((c < 0 ? 0 : c > 1 ? 1 : c) * 255);
 
@@ -82,6 +89,9 @@ const srgbChannel = c => Math.round((c < 0 ? 0 : c > 1 ? 1 : c) * 255);
  * Linear sRGB channel 0-1 -> gamma encoded sRGB channel 0-255, clipped to the sRGB gamut
  * @param  {number} linear
  * @return {number}
+ * @requires !Number.isNaN(linear)
+ * @ensures inRange: 0 <= result && result <= 255
+ * @ensures off: implies(linear <= 0, result === 0)
  */
 const linearToSrgbChannel = linear => {
   const c = linear < 0 ? 0 : linear > 1 ? 1 : linear;
@@ -92,6 +102,9 @@ const linearToSrgbChannel = linear => {
  * Gamma encoded channel 0-1 -> linear channel 0-1, the transfer sRGB and Display P3 share
  * @param  {number} c
  * @return {number}
+ * @requires 0 <= c && c <= 1
+ * @ensures zero: implies(c === 0, result === 0)
+ * @ensures dark: implies(c <= .04045, result === c / 12.92)
  */
 const srgbToLinear = c => c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4);
 
@@ -120,6 +133,8 @@ const oklabChannelsToRgba = (L, a, b, alpha) => {
  * @param  {string} token
  * @param  {number} percentReference
  * @return {number}
+ * @requires token.length > 0
+ * @ensures number: !Number.isNaN(result)
  */
 const parseChannel = (token, percentReference) => (token[token.length - 1] === '%' ? parseFloat(token) / 100 * percentReference : parseFloat(token)) || 0;
 
@@ -128,6 +143,8 @@ const parseChannel = (token, percentReference) => (token[token.length - 1] === '
  * @param  {string} token
  * @param  {number} reference
  * @return {number}
+ * @requires token.length > 0 && 0 <= reference && reference <= 1000
+ * @ensures inRange: 0 <= result && result <= reference
  */
 const clampedChannel = (token, reference) => {
   const channel = parseChannel(token, reference);
@@ -138,6 +155,8 @@ const clampedChannel = (token, reference) => {
  * A hue token -> turns, a number without unit reads as degrees
  * @param  {string} token
  * @return {number}
+ * @requires token.length > 0
+ * @ensures number: !Number.isNaN(result)
  */
 const parseHue = token => parseChannel(token, 360) / (token.endsWith('turn') ? 1 : token.endsWith('grad') ? 400 : token.endsWith('rad') ? 2 * Math.PI : 360);
 

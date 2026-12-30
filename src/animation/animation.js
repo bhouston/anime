@@ -129,6 +129,7 @@ let JSAnimationId = 0;
  * like a discrete CSS value.
  * @param {number} value
  * @return {boolean}
+ * @ensures result === (value >= 0.5)
  */
 const toBoolean = value => value >= .5;
 

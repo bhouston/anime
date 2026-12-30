@@ -420,6 +420,8 @@ const getAnimationDomTarget = linked => {
  * @param  {number} start
  * @param  {number} distance
  * @return {number}
+ * @requires Number.isFinite(scroll) && Number.isFinite(start) && Number.isFinite(distance)
+ * @ensures empty: implies(distance === 0 && scroll >= start, result === 0)
  */
 const scrollProgress = (scroll, start, distance) => {
   const p = (scroll - start) / distance;
@@ -588,6 +590,7 @@ export class ScrollObserver {
 
   /**
    * @returns {number}
+   * @ensures Object.is(result, this.container.velocity)
    */
   get velocity() {
     return this.container.velocity;

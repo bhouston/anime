@@ -36,24 +36,34 @@ const easeInPower = p => t => powerIn(t, p);
  * @param  {number} t
  * @param  {number} p
  * @return {number}
+ * @requires 0 <= t && t <= 1 && 0 < p && p <= 100
+ * @ensures start: implies(t === 0, result === 0)
  */
 const powerIn = (t, p) => Math.pow(t, p);
 
 /**
  * @param  {number} t
  * @return {number}
+ * @requires 0 <= t && t <= 1
+ * @ensures start: implies(t === 0, result === 0)
  */
 const easeInExpo = t => (Math.pow(2, 10 * t) - 1) / 1023;
 
 /**
  * @param  {number} t
  * @return {number}
+ * @requires 0 <= t && t <= 1
+ * @ensures start: implies(t === 0, result === 0)
+ * @ensures inRange: 0 <= result && result <= 2
  */
 const easeInSine = t => 1 - Math.cos(t * (Math.PI / 2));
 
 /**
  * @param  {number} t
  * @return {number}
+ * @requires 0 <= t && t <= 1
+ * @ensures start: implies(t === 0, result === 0)
+ * @ensures end: implies(t === 1, result === 1)
  */
 const easeInCirc = t => 1 - Math.sqrt(1 - t * t);
 
@@ -71,6 +81,8 @@ const easeInBounce = t => {
  * @param  {number} t
  * @param  {number} overshoot
  * @return {number}
+ * @requires 0 <= t && t <= 1 && Math.abs(overshoot) <= 1e3
+ * @ensures start: implies(t === 0, result === 0)
  */
 const backIn = (t, overshoot) => (overshoot + 1) * t * t * t - overshoot * t * t;
 

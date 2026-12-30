@@ -128,6 +128,7 @@ export const noop = () => {};
  * @template T
  * @param  {T} v
  * @return {T}
+ * @ensures Object.is(result, v)
  */
 export const noopModifier = v => v;
 

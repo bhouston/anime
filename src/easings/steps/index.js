@@ -13,6 +13,8 @@ import {
  * @param  {number} steps
  * @param  {boolean} [fromStart]
  * @return {number}
+ * @requires !Number.isNaN(t) && Number.isInteger(steps) && 1 <= steps && steps <= 1000
+ * @ensures start: implies(t <= 0, result === 0)
  */
 const stepAt = (t, steps, fromStart) => {
   const scaled = (t < 0 ? 0 : t > 1 ? 1 : t) * steps;

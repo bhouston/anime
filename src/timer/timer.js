@@ -169,6 +169,10 @@ let timerId = 0;
  * The number of iterations of a loop parameter, true and a negative number loop forever
  * @param  {number|boolean} loop
  * @return {number}
+ * @requires implies(typeof loop === 'number', !Number.isNaN(loop))
+ * @ensures forever: implies(loop === true, result === Infinity)
+ * @ensures once: implies(loop === false, result === 1)
+ * @ensures negative: implies(typeof loop === 'number' && loop < 0, result === Infinity)
  */
 const countIterations = loop => {
   if (typeof loop === 'boolean') return loop ? Infinity : 1;
@@ -179,6 +183,8 @@ const countIterations = loop => {
  * @param  {number} time
  * @param  {number} duration
  * @return {number}
+ * @requires !Number.isNaN(time) && duration >= 1 && Number.isFinite(duration)
+ * @ensures zero: implies(time === 0, result === 0)
  */
 const progressAt = (time, duration) => {
   const progress = Math.round(time / duration * 1e10) / 1e10;
@@ -192,6 +198,9 @@ const progressAt = (time, duration) => {
  * @param  {number} count
  * @param  {number} duration
  * @return {boolean}
+ * @requires duration >= 1 && Number.isInteger(count) && 1 <= count && count <= 1e9
+ * @ensures single: implies(count === 1, result !== reversed)
+ * @ensures plain: implies(!alternate, result !== reversed)
  */
 const turnsTo = (reversed, alternate, count, duration) => {
   // Calculate the maximum iterations possible given the iteration duration
@@ -337,6 +346,8 @@ export class Timer extends Clock {
 
   /**
    * @returns {boolean}
+   * @requires !Number.isNaN(this._cancelled)
+   * @ensures result === (this._cancelled !== 0)
    */
   get cancelled() {
     return !!this._cancelled;
@@ -388,6 +399,7 @@ export class Timer extends Clock {
 
   /**
    * @returns {number}
+   * @ensures Object.is(result, this._currentIteration)
    */
   get currentIteration() {
     return this._currentIteration;
@@ -399,6 +411,8 @@ export class Timer extends Clock {
 
   /**
    * @returns {boolean}
+   * @requires !Number.isNaN(this._reversed)
+   * @ensures result === (this._reversed !== 0)
    */
   get reversed() {
     return !!this._reversed;

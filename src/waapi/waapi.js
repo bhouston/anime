@@ -188,6 +188,10 @@ const parseIndividualTweenValue = ($el, propName, from, to, i, parsedTargets) =>
 /**
  * @param  {number|boolean} loop
  * @return {number}
+ * @requires implies(typeof loop === 'number', loop >= 0)
+ * @ensures forever: implies(loop === true, result === Infinity)
+ * @ensures once: implies(loop === false, result === 1)
+ * @ensures positive: result >= 1
  */
 const countIterations = loop => {
   if (typeof loop === 'boolean') return loop ? Infinity : 1;
@@ -390,6 +394,7 @@ export class WAAPIAnimation {
 
   /**
    * @returns {number}
+   * @ensures Object.is(result, this._speed)
    */
   get speed() {
     return this._speed;

@@ -28,6 +28,9 @@ let _seed = 0;
  * @param  {number} max
  * @param  {number} m
  * @return {number}
+ * @requires 0 <= draw && draw < 1 && m === 1
+ * @requires Number.isInteger(min) && Number.isInteger(max) && Math.abs(min) <= 1e6 && Math.abs(max) <= 1e6 && min <= max
+ * @ensures single: implies(min === 0 && max === 0, result === 0)
  */
 const spreadDraw = (draw, min, max, m) => Math.floor((draw * (max - min + (1 / m)) + min) * m) / m;
 

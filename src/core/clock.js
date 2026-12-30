@@ -27,6 +27,9 @@ const tickAuto = 1;
  * @param  {number} lead
  * @param  {number} longest
  * @return {number}
+ * @requires !Number.isNaN(lead) && 0 <= longest
+ * @ensures inRange: 0 <= result && result <= longest
+ * @ensures unchanged: implies(0 <= lead && lead <= longest, result === lead)
  */
 const clampLead = (lead, longest) => lead < 0 ? 0 : lead > longest ? longest : lead;
 
@@ -70,6 +73,7 @@ export class Clock {
 
   /**
    * @returns {number}
+   * @ensures Object.is(result, this._fps)
    */
   get fps() {
     return this._fps;
@@ -84,6 +88,7 @@ export class Clock {
 
   /**
    * @returns {number}
+   * @ensures Object.is(result, this._speed)
    */
   get speed() {
     return this._speed;
@@ -91,6 +96,9 @@ export class Clock {
 
   /**
    * @param {number} playbackRate
+   * @requires !Number.isNaN(playbackRate)
+   * @ensures positive: this._speed >= 1e-7
+   * @ensures given: implies(playbackRate >= 1e-7, this._speed === playbackRate)
    */
   set speed(playbackRate) {
     const pbr = +playbackRate;

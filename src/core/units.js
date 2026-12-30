@@ -15,6 +15,8 @@ const convertedValuesCache = {};
  * @param {'deg'|'rad'|'turn'} currentUnit
  * @param {'deg'|'rad'|'turn'} unit
  * @return {number}
+ * @requires Math.abs(value) <= 1e6
+ * @ensures zero: implies(value === 0, result === 0)
  */
 const convertAngle = (value, currentUnit, unit) => value * angleUnitsMap[currentUnit] / angleUnitsMap[unit];
 

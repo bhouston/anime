@@ -242,6 +242,7 @@ export class Spring {
 
   /**
    * @returns {number}
+   * @ensures Object.is(result, this.bn)
    */
   get bounce() {
     return this.bn;
@@ -265,6 +266,7 @@ export class Spring {
 
   /**
    * @returns {number}
+   * @ensures Object.is(result, this.s)
    */
   get stiffness() {
     return this.s;
@@ -278,6 +280,7 @@ export class Spring {
 
   /**
    * @returns {number}
+   * @ensures Object.is(result, this.d)
    */
   get damping() {
     return this.d;
@@ -291,6 +294,7 @@ export class Spring {
 
   /**
    * @returns {number}
+   * @ensures Object.is(result, this.m)
    */
   get mass() {
     return this.m;
@@ -303,6 +307,7 @@ export class Spring {
 
   /**
    * @returns {number}
+   * @ensures Object.is(result, this.v)
    */
   get velocity() {
     return this.v;

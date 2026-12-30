@@ -65,6 +65,11 @@ import {
  * @param  {boolean} is3D
  * @param  {string} [axis]
  * @return {number}
+ * @requires Math.abs(distanceX) <= 1e6 && Math.abs(distanceY) <= 1e6 && Math.abs(distanceZ) <= 1e6
+ * @ensures x: implies(axis === 'x', Object.is(result, -distanceX))
+ * @ensures y: implies(axis === 'y', Object.is(result, -distanceY))
+ * @ensures z: implies(axis === 'z', Object.is(result, -distanceZ))
+ * @ensures plain: implies(axis === undefined, result >= 0)
  */
 const gridDistance = (distanceX, distanceY, distanceZ, is3D, axis) => {
   if (axis === 'x') return -distanceX;
@@ -79,6 +84,8 @@ const gridDistance = (distanceX, distanceY, distanceZ, is3D, axis) => {
  * @param  {number} end
  * @param  {number} longest
  * @return {number}
+ * @requires Math.abs(start) <= 1e6 && Math.abs(end) <= 1e6 && longest > 0
+ * @ensures number: !Number.isNaN(result)
  */
 const rangeSpacing = (start, end, longest) => (end - start) / longest;
 
