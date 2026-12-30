@@ -422,6 +422,7 @@ const getAnimationDomTarget = linked => {
  * @return {number}
  * @requires Number.isFinite(scroll) && Number.isFinite(start) && Number.isFinite(distance)
  * @ensures empty: implies(distance === 0 && scroll >= start, result === 0)
+ * @ensures middle: implies(scroll === 0.5 && start === 0 && distance === 1, result === 0.5)
  */
 const scrollProgress = (scroll, start, distance) => {
   const p = (scroll - start) / distance;

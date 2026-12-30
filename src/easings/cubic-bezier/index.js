@@ -24,6 +24,7 @@ import {
  * @return {number}
  * @requires Number.isFinite(aT) && Math.abs(aA1) <= 1e6 && Math.abs(aA2) <= 1e6
  * @ensures start: implies(aT === 0 && aA1 === 0 && aA2 === 0, result === 0)
+ * @ensures middle: implies(aT === 0.5 && aA1 === 0 && aA2 === 1, result === 0.5)
  */
 const calcBezier = (aT, aA1, aA2) => (((1 - 3 * aA2 + 3 * aA1) * aT + (3 * aA2 - 6 * aA1)) * aT + (3 * aA1)) * aT;
 

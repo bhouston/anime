@@ -86,6 +86,7 @@ const gridDistance = (distanceX, distanceY, distanceZ, is3D, axis) => {
  * @return {number}
  * @requires Math.abs(start) <= 1e6 && Math.abs(end) <= 1e6 && longest > 0
  * @ensures number: !Number.isNaN(result)
+ * @ensures example: implies(start === 0 && end === 100 && longest === 4, result === 25)
  */
 const rangeSpacing = (start, end, longest) => (end - start) / longest;
 

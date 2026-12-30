@@ -85,6 +85,7 @@ const easeInBounce = t => {
  * @return {number}
  * @requires 0 <= t && t <= 1 && Math.abs(overshoot) <= 1e3
  * @ensures start: implies(t === 0, result === 0)
+ * @ensures end: implies(t === 1 && overshoot === 1, result === 1)
  */
 const backIn = (t, overshoot) => (overshoot + 1) * t * t * t - overshoot * t * t;
 

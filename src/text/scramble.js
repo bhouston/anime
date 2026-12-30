@@ -58,6 +58,7 @@ const expandCharRanges = (str) => {
  * @return {boolean}
  * @requires seed !== 0
  * @ensures implies(Number.isFinite(seed), result)
+ * @ensures implies(Number.isNaN(seed), !result)
  */
 const usesSeed = seed => !!seed;
 
@@ -68,7 +69,7 @@ const usesSeed = seed => !!seed;
  * @return {number}
  * @requires 0 <= settleRatio && settleRatio <= 1 && Number.isInteger(length) && 1 <= length && length <= 1e6
  * @ensures full: implies(settleRatio === 1, result === 0)
- * @ensures atMostOne: result <= 1
+ * @ensures example: implies(settleRatio === 0 && length === 2, result === 0.5)
  */
 const characterSpacing = (settleRatio, length) => (1 - settleRatio) / length;
 

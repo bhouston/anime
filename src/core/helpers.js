@@ -38,6 +38,7 @@ export const toLowerCase = str => str.replace(lowerCaseRgx, '$1-$2').toLowerCase
  * @ensures notEmpty: implies(result, str.length >= sub.length)
  * @ensures empty: implies(sub.length === 0, result)
  * @ensures short: implies(str.length < sub.length, !result)
+ * @ensures same: implies(str === sub, result)
  */
 export const stringStartsWith = (str, sub) => str.indexOf(sub) === 0;
 
@@ -86,36 +87,42 @@ export const isSvg = a => isBrowser && a instanceof SVGElement;
  * @return {boolean}
  * @ensures shape: implies(result, a.length === 4 || a.length === 5 || a.length === 7 || a.length === 9)
  * @ensures hash: implies(result, a.startsWith('#'))
+ * @ensures example: implies(a === '#fff', result)
  */
 export const isHex = a => /^#([\da-f]{3}){1,2}$|^#([\da-f]{4}){1,2}$/i.test(a);
 /**
  * @param {string} a
  * @return {boolean}
  * @ensures implies(a.length < 3, !result)
+ * @ensures implies(a === 'rgb', result)
  */
 export const isRgb = a => stringStartsWith(a, 'rgb');
 /**
  * @param {string} a
  * @return {boolean}
  * @ensures implies(a.length < 3, !result)
+ * @ensures implies(a === 'hsl', result)
  */
 export const isHsl = a => stringStartsWith(a, 'hsl');
 /**
  * @param {string} a
  * @return {boolean}
  * @ensures implies(a.length < 6, !result)
+ * @ensures implies(a === 'oklab(', result)
  */
 export const isOklab = a => stringStartsWith(a, 'oklab(');
 /**
  * @param {string} a
  * @return {boolean}
  * @ensures implies(a.length < 6, !result)
+ * @ensures implies(a === 'oklch(', result)
  */
 export const isOklch = a => stringStartsWith(a, 'oklch(');
 /**
  * @param {string} a
  * @return {boolean}
  * @ensures implies(a.length < 6, !result)
+ * @ensures implies(a === 'color(', result)
  */
 export const isColorFn = a => stringStartsWith(a, 'color(');
 // Make sure boxShadow syntax like 'rgb(255, 0, 0) 0px 0px 6px 0px' is not a valid color type
@@ -123,6 +130,7 @@ export const isColorFn = a => stringStartsWith(a, 'color(');
  * @param {string} a
  * @return {boolean}
  * @ensures short: implies(a.length < 3, !result)
+ * @ensures example: implies(a === '#fff', result)
  */
 export const isCol = a => isHex(a) || ((isRgb(a) || isHsl(a) || isOklab(a) || isOklch(a) || isColorFn(a)) && (a[a.length - 1] === ')' || !/\)\s*[-.\d]/.test(a)));
 /**
@@ -328,6 +336,7 @@ const timeSettings = globals;
  * @return {number}
  * @requires Math.abs(time) <= 1e12 && (timeScale === 1 || timeScale === 1000)
  * @ensures zero: implies(time === 0, result === 0)
+ * @ensures seconds: implies(time === 1 && timeScale === 1000, result === 1000)
  */
 export const scaleTime = (time, timeScale) => Math.round(time * timeScale * 1e7) / 1e7;
 

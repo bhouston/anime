@@ -186,6 +186,7 @@ const countIterations = loop => {
  * @requires !Number.isNaN(time) && duration >= 1 && Number.isFinite(duration)
  * @ensures implies(time === 0, result === 0)
  * @ensures Number.isNaN(result) || 0 <= result && result <= 1
+ * @ensures implies(time === 1 && duration === 2, result === 0.5)
  */
 function progressAt(time, duration) {
   const progress = Math.round(time / duration * 1e10) / 1e10;
