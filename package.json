@@ -220,6 +220,7 @@
     "rollup": "^4.63.5",
     "three": "^0.184.0",
     "typescript": "^5.9.2",
+    "verifyscript": "0.0.24",
     "vite": "^5.4.21"
   },
   "scripts": {
@@ -241,6 +242,8 @@
     "open:examples:editor": "vite examples -c vite.config.js --open --mode editor",
     "open:playground": "vite tests/playground -c vite.config.js --open",
     "open:playground:editor": "vite tests/playground -c vite.config.js --open --mode editor",
-    "typecheck": "tsc -p . && tsc -p tests && tsc -p examples"
+    "typecheck": "tsc -p . && tsc -p tests && tsc -p examples",
+    "verify": "vsc",
+    "vsc": "vsc"
   }
 }
