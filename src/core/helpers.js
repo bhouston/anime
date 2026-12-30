@@ -2,9 +2,6 @@ import {
   isBrowser,
   validRgbHslRgx,
   lowerCaseRgx,
-  hexTestRgx,
-  maxValue,
-  minValue,
   noop,
   noopModifier,
 } from './consts.js';
@@ -22,6 +19,10 @@ import {
  * @import { WAAPIAnimation } from '../waapi/waapi.js'
 */
 
+// VerifyScript checks a function together with its own file only, so these values repeat the ones in consts.js.
+const minValue = 1e-7;
+const maxValue = 1e12;
+
 // Strings
 
 /**
@@ -32,9 +33,9 @@ export const toLowerCase = str => str.replace(lowerCaseRgx, '$1-$2').toLowerCase
 
 /**
  * Prioritize this method instead of regex when possible
- * @param  {String} str
- * @param  {String} sub
- * @return {Boolean}
+ * @param  {string} str
+ * @param  {string} sub
+ * @return {boolean}
  */
 export const stringStartsWith = (str, sub) => str.indexOf(sub) === 0;
 
@@ -46,33 +47,70 @@ export const now = performance.now.bind(performance);
 export const isArr = Array.isArray;
 /**@param {any} a @return {a is Record<String, any>} */
 export const isObj = a => a && a.constructor === Object;
-/**@param {any} a @return {a is Number} */
+/**
+ * @param {any} a
+ * @return {a is number}
+ */
 export const isNum = a => typeof a === 'number' && !isNaN(a);
-/**@param {any} a @return {a is String} */
+/**
+ * @param {any} a
+ * @return {a is string}
+ */
 export const isStr = a => typeof a === 'string';
-/**@param {any} a @return {a is Function} */
+/**
+ * @param {any} a
+ * @return {a is Function}
+ */
 export const isFnc = a => typeof a === 'function';
-/**@param {any} a @return {a is undefined} */
+/**
+ * @param {any} a
+ * @return {a is undefined}
+ */
 export const isUnd = a => typeof a === 'undefined';
-/**@param {any} a @return {a is null | undefined} */
+/**
+ * @param {any} a
+ * @return {a is null | undefined}
+ */
 export const isNil = a => a == null;
 /**@param {any} a @return {a is SVGElement} */
 export const isSvg = a => isBrowser && a instanceof SVGElement;
-/**@param {any} a @return {Boolean} */
-export const isHex = a => hexTestRgx.test(a);
-/**@param {any} a @return {Boolean} */
+/**
+ * @param {string} a
+ * @return {boolean}
+ */
+export const isHex = a => /^#([\da-f]{3}){1,2}$|^#([\da-f]{4}){1,2}$/i.test(a);
+/**
+ * @param {string} a
+ * @return {boolean}
+ */
 export const isRgb = a => stringStartsWith(a, 'rgb');
-/**@param {any} a @return {Boolean} */
+/**
+ * @param {string} a
+ * @return {boolean}
+ */
 export const isHsl = a => stringStartsWith(a, 'hsl');
-/**@param {any} a @return {Boolean} */
+/**
+ * @param {string} a
+ * @return {boolean}
+ */
 export const isOklab = a => stringStartsWith(a, 'oklab(');
-/**@param {any} a @return {Boolean} */
+/**
+ * @param {string} a
+ * @return {boolean}
+ */
 export const isOklch = a => stringStartsWith(a, 'oklch(');
-/**@param {any} a @return {Boolean} */
+/**
+ * @param {string} a
+ * @return {boolean}
+ */
 export const isColorFn = a => stringStartsWith(a, 'color(');
-/**@param {any} a @return {Boolean} */ // Make sure boxShadow syntax like 'rgb(255, 0, 0) 0px 0px 6px 0px' is not a valid color type
+// Make sure boxShadow syntax like 'rgb(255, 0, 0) 0px 0px 6px 0px' is not a valid color type
+/** @param {any} a @return {boolean} */
 export const isCol = a => isHex(a) || ((isRgb(a) || isHsl(a) || isOklab(a) || isOklch(a) || isColorFn(a)) && (a[a.length - 1] === ')' || !validRgbHslRgx.test(a)));
-/**@param {any} a @return {Boolean} */
+/**
+ * @param {any} a
+ * @return {boolean}
+ */
 export const isKey = a => !globals.defaults.hasOwnProperty(a);
 
 // SVG
@@ -102,8 +140,8 @@ export const isValidSVGAttribute = (el, propertyName) => {
 // Number
 
 /**
- * @param  {Number|String} str
- * @return {Number}
+ * @param  {number|string} str
+ * @return {number}
  */
 export const parseNumber = str => isStr(str) ?
   parseFloat(/** @type {String} */(str)) :
@@ -129,10 +167,10 @@ export const _round = Math.round;
 /**
  * Clamps a value between min and max bounds
  *
- * @param  {Number} v - Value to clamp
- * @param  {Number} min - Minimum boundary
- * @param  {Number} max - Maximum boundary
- * @return {Number}
+ * @param  {number} v - Value to clamp
+ * @param  {number} min - Minimum boundary
+ * @param  {number} max - Maximum boundary
+ * @return {number}
  */
 export const clamp = (v, min, max) => v < min ? min : v > max ? max : v;
 
@@ -142,41 +180,63 @@ const powersOfTen = [1, 10, 100, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 
 /**
  * Rounds a number to specified decimal places
  *
- * @param  {Number} v - Value to round
- * @param  {Number} decimalLength - Number of decimal places
- * @return {Number}
+ * @param  {number} v - Value to round
+ * @param  {number} decimalLength - Number of decimal places
+ * @return {number}
  */
 export const round = (v, decimalLength) => {
   if (decimalLength < 0) return v;
-  if (!decimalLength) return _round(v);
-  const p = powersOfTen[decimalLength] || 10 ** decimalLength;
-  return _round(v * p) / p;
+  if (!decimalLength) return Math.round(v);
+  const p = powersOfTen[decimalLength] || Math.pow(10, decimalLength);
+  return Math.round(v * p) / p;
 }
+
+/**
+ * @param  {number} v
+ * @param  {number[]} values
+ * @return {number}
+ */
+export const snapToValues = (v, values) => {
+  let at = 0;
+  /**
+   */
+  for (let i = 1; i < values.length; i++) {
+    if (Math.abs(values[i] - v) < Math.abs(values[at] - v)) at = i;
+  }
+  return values[at];
+}
+
+/**
+ * @param  {number} v
+ * @param  {number} increment
+ * @return {number}
+ */
+export const snapToIncrement = (v, increment) => increment ? Math.round(v / increment) * increment : v;
 
 /**
  * Snaps a value to nearest increment or array value
  *
- * @param  {Number} v - Value to snap
- * @param  {Number|Array<Number>} increment - Step size or array of snap points
- * @return {Number}
+ * @param  {number} v - Value to snap
+ * @param {number|Array<number>} increment - Step size or array of snap points
+ * @return {number}
  */
-export const snap = (v, increment) => isArr(increment) ? increment.reduce((closest, cv) => (abs(cv - v) < abs(closest - v) ? cv : closest)) : increment ? _round(v / increment) * increment : v;
+export const snap = (v, increment) => isArr(increment) ? snapToValues(v, increment) : snapToIncrement(v, increment);
 
 /**
  * Linear interpolation between two values
  *
- * @param  {Number} start - Starting value
- * @param  {Number} end - Ending value
- * @param  {Number} factor - Interpolation factor in the range [0, 1]
- * @return {Number} The interpolated value
+ * @param  {number} start - Starting value
+ * @param  {number} end - Ending value
+ * @param  {number} factor - Interpolation factor in the range [0, 1]
+ * @return {number} The interpolated value
  */
 export const lerp = (start, end, factor) => factor === 1 ? end : factor === 0 ? start : start + (end - start) * factor;
 
 /**
  * Replaces infinity with maximum safe value
  *
- * @param  {Number} v - Value to check
- * @return {Number}
+ * @param  {number} v - Value to check
+ * @return {number}
  */
 export const clampInfinity = v => v === Infinity ? maxValue : v === -Infinity ? -maxValue : v;
 
@@ -184,32 +244,39 @@ export const clampInfinity = v => v === Infinity ? maxValue : v === -Infinity ? 
  * Rounds a time in milliseconds to 7 decimals
  * A time below the rounding precision keeps its value, so a stretch to 0 keeps the proportions of its parts.
  *
- * @param  {Number} v - Time value to round
- * @return {Number}
+ * @param  {number} v - Time value to round
+ * @return {number}
  */
-export const roundTime = v => abs(v) < minValue ? v : round(v, 7);
+export const roundTime = v => Math.abs(v) < minValue ? v : round(v, 7);
 
 /**
  * Normalizes time value with minimum threshold
  *
- * @param  {Number} v - Time value to normalize
- * @return {Number}
+ * @param  {number} v - Time value to normalize
+ * @return {number}
  */
 export const normalizeTime = v => v <= 0 ? minValue : clampInfinity(roundTime(v));
 
 /**
  * Returns the duration of all the iterations and the loop delays between them
  *
- * @param  {Number} iterationDuration
- * @param  {Number} loopDelay
- * @param  {Number} iterationCount
- * @return {Number}
+ * @param  {number} iterationDuration
+ * @param  {number} loopDelay
+ * @param  {number} iterationCount
+ * @return {number}
  */
 export const getTotalDuration = (iterationDuration, loopDelay, iterationCount) => clampInfinity(iterationCount > 1 ? round((iterationDuration + loopDelay) * iterationCount - loopDelay, 7) : iterationDuration) || minValue;
 
 // Read the time unit through a local binding, V8 then folds it in seek.
 // Reading the imported globals there cost 2.4 to 5.3 percent on one property updates in Chrome.
 const timeSettings = globals;
+
+/**
+ * @param  {number} time
+ * @param  {number} timeScale
+ * @return {number}
+ */
+export const scaleTime = (time, timeScale) => Math.round(time * timeScale * 1e7) / 1e7;
 
 /**
  * Converts a time in the unit of engine.timeUnit to milliseconds
@@ -219,13 +286,13 @@ const timeSettings = globals;
  * @return {Number}
  */
 // Round inline, a call to round here made one property seeks 4 percent slower in Chrome.
-export const toMs = time => _round(time * timeSettings.timeScale * 1e7) / 1e7;
+export const toMs = time => scaleTime(time, timeSettings.timeScale);
 
 /**
  * Converts a time in milliseconds to the unit of engine.timeUnit
  *
- * @param  {Number} time
- * @return {Number}
+ * @param  {number} time
+ * @return {number}
  */
 export const fromMs = time => time / timeSettings.timeScale;
 
@@ -233,10 +300,10 @@ export const fromMs = time => time / timeSettings.timeScale;
 
 /**
  * @template T
- * @param    {T[]} a
+ * @param {T[]} a
  * @return   {T[]}
  */
-export const cloneArray = a => isArr(a) ? [ ...a ] : a;
+export const cloneArray = a => Array.isArray(a) ? [ ...a ] : a;
 
 // Objects
 

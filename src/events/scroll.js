@@ -15,7 +15,6 @@ import {
   addChild,
   removeChild,
   forEachChildren,
-  clamp,
   round,
   isFnc,
   isNum,
@@ -101,7 +100,7 @@ import {
 */
 
 /**
- * @return {Number}
+ * @return {number}
  */
 const getMaxViewHeight = () => {
   const $el = doc.createElement('div');
@@ -129,46 +128,46 @@ class ScrollContainer {
   constructor($el) {
     /** @type {HTMLElement} */
     this.element = $el;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.useWin = this.element === doc.body;
-    /** @type {Number} */
+    /** @type {number} */
     this.winWidth = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.winHeight = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.width = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.height = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.left = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.top = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.scale = 1;
-    /** @type {Number} */
+    /** @type {number} */
     this.zIndex = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.scrollX = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.scrollY = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.prevScrollX = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.prevScrollY = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.prevScrollTime = 0;
     // Keep the ms between the last two scroll samples, so the velocity and the sync smoothing measure the same step.
-    /** @type {Number} */
+    /** @type {number} */
     this.scrollDeltaTime = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.scrollWidth = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.scrollHeight = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.velocity = 0;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.backwardX = false;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.backwardY = false;
     /** @type {Timer} */
     this.scrollTicker = new Timer({
@@ -335,11 +334,11 @@ const registerAndGetScrollContainer = target => {
 
 /**
  * @param {HTMLElement} $el
- * @param {Number|string} v
- * @param {Number} size
- * @param {Number} [under]
- * @param {Number} [over]
- * @return {Number}
+ * @param {number|string} v
+ * @param {number} size
+ * @param {number} [under]
+ * @param {number} [over]
+ * @return {number}
  */
 const convertValueToPx = ($el, v, size, under, over) => {
   const clampMin = v === 'min';
@@ -363,20 +362,20 @@ const convertValueToPx = ($el, v, size, under, over) => {
 /**
  * @param {HTMLElement} $el
  * @param {ScrollThresholdValue} v
- * @param {Number} size
- * @param {Number} [under]
- * @param {Number} [over]
- * @return {Number}
+ * @param {number} size
+ * @param {number} [under]
+ * @param {number} [over]
+ * @return {number}
  */
 const parseBoundValue = ($el, v, size, under, over) => {
-  /** @type {Number} */
+  /** @type {number} */
   let value;
   if (isStr(v)) {
-    const matchedOperator = relativeValuesExecRgx.exec(/** @type {String} */(v));
+    const matchedOperator = relativeValuesExecRgx.exec(/** @type {string} */(v));
     if (matchedOperator) {
       const splitter = matchedOperator[0];
       const operator = splitter[0];
-      const splitted = /** @type {String} */(v).split(splitter);
+      const splitted = /** @type {string} */(v).split(splitter);
       const clampMin = splitted[0] === 'min';
       const clampMax = splitted[0] === 'max';
       const valueAPx = convertValueToPx($el, splitted[0], size, under, over);
@@ -394,7 +393,7 @@ const parseBoundValue = ($el, v, size, under, over) => {
       value = convertValueToPx($el, v, size, under, over);
     }
   } else {
-    value = /** @type {Number} */(v);
+    value = /** @type {number} */(v);
   }
   return round(value, 0);
 }
@@ -416,6 +415,17 @@ const getAnimationDomTarget = linked => {
   return $linkedTarget;
 }
 
+/**
+ * @param  {number} scroll
+ * @param  {number} start
+ * @param  {number} distance
+ * @return {number}
+ */
+const scrollProgress = (scroll, start, distance) => {
+  const p = (scroll - start) / distance;
+  return p === Infinity || isNaN(p) ? 0 : Math.round((p < 0 ? 0 : p > 1 ? 1 : p) * 1e6) / 1e6;
+}
+
 let scrollerIndex = 0;
 
 const debugColors = ['#B7FF54', '#FF4B4B'];
@@ -432,16 +442,16 @@ export class ScrollObserver {
     const isEase = syncMode && !(ease === none && !isLinear);
     const isSmooth = syncMode && (isNum(syncMode) || syncMode === true || isLinear);
     const isMethods = syncMode && (isStr(syncMode) && !isEase && !isSmooth);
-    const syncMethods = isMethods ? /** @type {String} */(syncMode).split(' ').map(
-      (/** @type {String} */m) => () => {
+    const syncMethods = isMethods ? /** @type {string} */(syncMode).split(' ').map(
+      (/** @type {string} */m) => () => {
         const linked = this.linked;
         return linked && linked[m] ? linked[m]() : null;
       }
     ) : null;
     const biDirSync = isMethods && syncMethods.length > 2;
-    /** @type {Number} */
+    /** @type {number} */
     this.index = scrollerIndex++;
-    /** @type {String|Number} */
+    /** @type {string|number} */
     this.id = !isUnd(parameters.id) ? parameters.id : this.index;
     /** @type {ScrollContainer} */
     this.container = registerAndGetScrollContainer(parameters.container);
@@ -449,20 +459,20 @@ export class ScrollObserver {
     this.target = null;
     /** @type {Tickable|WAAPIAnimation} */
     this.linked = null;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.repeat = null;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.horizontal = null;
     /** @type {ScrollThresholdParam|ScrollThresholdValue|ScrollThresholdCallback} */
     this.enter = null;
     /** @type {ScrollThresholdParam|ScrollThresholdValue|ScrollThresholdCallback} */
     this.leave = null;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.sync = isEase || isSmooth || !!syncMethods;
     /** @type {EasingFunction} */
     this.syncEase = isEase ? ease : null;
-    /** @type {Number} */
-    this.syncSmooth = isSmooth ? syncMode === true || isLinear ? 1 : /** @type {Number} */(syncMode) : null;
+    /** @type {number} */
+    this.syncSmooth = isSmooth ? syncMode === true || isLinear ? 1 : /** @type {number} */(syncMode) : null;
     /** @type {Callback<ScrollObserver>} */
     this.onSyncEnter = syncMethods && !biDirSync && syncMethods[0] ? syncMethods[0] : noop;
     /** @type {Callback<ScrollObserver>} */
@@ -493,31 +503,31 @@ export class ScrollObserver {
     this.onResize = parameters.onResize || noop;
     /** @type {Callback<ScrollObserver>} */
     this.onSyncComplete = parameters.onSyncComplete || noop;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.reverted = false;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.ready = false;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.completed = false;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.began = false;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.isInView = false;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.isEdgeInView = true;
-    /** @type {Number} */
+    /** @type {number} */
     this.offset = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.offsetStart = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.offsetEnd = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.distance = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.prevProgress = 0;
     /** @type {Array} */
     this.thresholds = ['start', 'end', 'end', 'start'];
-    /** @type {[Number, Number, Number, Number]} */
+    /** @type {[number, number, number, number]} */
     this.coords = [0, 0, 0, 0];
     /** @type {JSAnimation} */
     this.debugStyles = null;
@@ -525,7 +535,7 @@ export class ScrollObserver {
     this.$debug = null;
     /** @type {ScrollObserverParams} */
     this._params = parameters;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this._debug = setValue(parameters.debug, false);
     /** @type {ScrollObserver} */
     this._next = null;
@@ -576,21 +586,29 @@ export class ScrollObserver {
     return this;
   }
 
+  /**
+   * @returns {number}
+   */
   get velocity() {
     return this.container.velocity;
   }
 
+  /**
+   * @returns {boolean}
+   */
   get backward() {
     return this.horizontal ? this.container.backwardX : this.container.backwardY;
   }
 
+  /**
+   * @returns {number}
+   */
   get scroll() {
     return this.horizontal ? this.container.scrollX : this.container.scrollY;
   }
 
   get progress() {
-    const p = (this.scroll - this.offsetStart) / this.distance;
-    return p === Infinity || isNaN(p) ? 0 : round(clamp(p, 0, 1), 6);
+    return scrollProgress(this.scroll, this.offsetStart, this.distance);
   }
 
   refresh() {
@@ -667,12 +685,12 @@ export class ScrollObserver {
     const crossSize = Math.max(0, (isHori ? container.height : container.width) - inset * 2);
     const zIndex = $debug.style.zIndex || container.zIndex++;
     /**
-     * @param {String} p
-     * @param {Number} l
-     * @param {Number} t
-     * @param {Number} w
-     * @param {Number} h
-     * @return {String}
+     * @param {string} p
+     * @param {number} l
+     * @param {number} t
+     * @param {number} w
+     * @param {number} h
+     * @return {string}
      */
     const baseCSS = (p, l, t, w, h) => `position:${p};left:${l}px;top:${t}px;width:${w}px;height:${h}px;`;
     $debug.style.cssText = `${baseCSS('absolute', isHori ? 0 : inset, isHori ? inset : 0, isHori ? scrollSize : crossSize, isHori ? crossSize : scrollSize)}
@@ -803,7 +821,7 @@ export class ScrollObserver {
     let leaveContainer = 'start';
 
     if (isStr(enter)) {
-      const splitted = /** @type {String} */(enter).split(' ');
+      const splitted = /** @type {string} */(enter).split(' ');
       enterContainer = splitted[0];
       enterTarget = splitted.length > 1 ? splitted[1] : enterTarget;
     } else if (isObj(enter)) {
@@ -811,11 +829,11 @@ export class ScrollObserver {
       if (!isUnd(e.container)) enterContainer = e.container;
       if (!isUnd(e.target)) enterTarget = e.target;
     } else if (isNum(enter)) {
-      enterContainer = /** @type {Number} */(enter);
+      enterContainer = /** @type {number} */(enter);
     }
 
     if (isStr(leave)) {
-      const splitted = /** @type {String} */(leave).split(' ');
+      const splitted = /** @type {string} */(leave).split(' ');
       leaveContainer = splitted[0];
       leaveTarget = splitted.length > 1 ? splitted[1] : leaveTarget;
     } else if (isObj(leave)) {
@@ -823,7 +841,7 @@ export class ScrollObserver {
       if (!isUnd(t.container)) leaveContainer = t.container;
       if (!isUnd(t.target)) leaveTarget = t.target;
     } else if (isNum(leave)) {
-      leaveContainer = /** @type {Number} */(leave);
+      leaveContainer = /** @type {number} */(leave);
     }
 
     const parsedEnterTarget = parseBoundValue($target, enterTarget, targetSize);
@@ -884,11 +902,11 @@ export class ScrollObserver {
     if (shouldSeek) {
       const lp = linked.progress;
       if (syncSmooth && isNum(syncSmooth)) {
-        if (/** @type {Number} */(syncSmooth) < 1) {
+        if (/** @type {number} */(syncSmooth) < 1) {
           const step = 0.0001;
           const snap = lp < p && p === 1 ? step : lp > p && !p ? -step : 0;
           // Scale the damping time from 2500ms at 0 to 11ms at 1 on a log scale, so .99 barely smooths and .1 catches up over seconds
-          p = round(damp(lp, p, container.scrollDeltaTime, .004 * 227 ** /** @type {Number} */(syncSmooth)) + snap, 6);
+          p = round(damp(lp, p, container.scrollDeltaTime, .004 * 227 ** /** @type {number} */(syncSmooth)) + snap, 6);
         }
       } else if (syncEase) {
         p = syncEase(p);

@@ -4,5 +4,8 @@
  * } from '../types/index.js'
 */
 
-/** @type {EasingFunction} */
+/**
+ * @param {number} t
+ * @return {number}
+ */
 export const none = t => t;

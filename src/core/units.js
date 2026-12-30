@@ -5,11 +5,18 @@ import {
 
 import {
   isUnd,
-  PI
 } from './helpers.js';
 
-const angleUnitsMap = { 'deg': 1, 'rad': 180 / PI, 'turn': 360 };
+const angleUnitsMap = { 'deg': 1, 'rad': 180 / Math.PI, 'turn': 360 };
 const convertedValuesCache = {};
+
+/**
+ * @param  {number} value
+ * @param {'deg'|'rad'|'turn'} currentUnit
+ * @param {'deg'|'rad'|'turn'} unit
+ * @return {number}
+ */
+const convertAngle = (value, currentUnit, unit) => value * angleUnitsMap[currentUnit] / angleUnitsMap[unit];
 
 /**
 * @import {
@@ -19,12 +26,12 @@ const convertedValuesCache = {};
 
 /**
  * @param  {DOMTarget} el
- * @param  {Number} currentNumber
- * @param  {String} currentUnit
- * @param  {String} unit
+ * @param  {number} currentNumber
+ * @param  {string} currentUnit
+ * @param  {string} unit
  * @param  {valueTypes} type
- * @param  {Boolean} [force]
- * @return {Number}
+ * @param  {boolean} [force]
+ * @return {number}
  */
 export const convertValueUnit = (el, currentNumber, currentUnit, unit, type, force = false) => {
   if (type === valueTypes.UNIT && currentUnit === unit) { // TODO: Check if checking against the same unit string is necessary
@@ -37,7 +44,7 @@ export const convertValueUnit = (el, currentNumber, currentUnit, unit, type, for
   } else {
     let convertedValue;
     if (currentUnit in angleUnitsMap) {
-      convertedValue = currentNumber * angleUnitsMap[currentUnit] / angleUnitsMap[unit];
+      convertedValue = convertAngle(currentNumber, /** @type {'deg'|'rad'|'turn'} */(currentUnit), /** @type {'deg'|'rad'|'turn'} */(unit));
     } else {
       const baseline = 100;
       const tempEl = /** @type {DOMTarget} */(el.cloneNode());

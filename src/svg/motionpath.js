@@ -20,26 +20,33 @@ import {
  * } from '../types/index.js'
 */
 
+/**
+ * @param  {number} point
+ * @param  {number} totalLength
+ * @return {number}
+ */
+const clampLength = (point, totalLength) => Math.max(0, Math.min(point, totalLength));
+
 // Motion path animation
 
 /**
- * @param {Number} totalLength
- * @param {Number} progress
- * @param {Number} lookup
- * @param {Boolean} shouldClamp
- * @return {Number}
+ * @param {number} totalLength
+ * @param {number} progress
+ * @param {number} lookup
+ * @param {boolean} shouldClamp
+ * @return {number}
  */
 const getLengthOnPath = (totalLength, progress, lookup, shouldClamp) => {
   const point = progress + lookup;
   return shouldClamp
-    ? Math.max(0, Math.min(point, totalLength)) // Clamp between 0 and totalLength
+    ? clampLength(point, totalLength) // Clamp between 0 and totalLength
     : (point % totalLength + totalLength) % totalLength; // Wrap around
 }
 
 /**
  * @param {SVGGeometryElement} $path
- * @param {String} pathProperty
- * @param {Number} offset
+ * @param {string} pathProperty
+ * @param {number} offset
  * @param {{
  *   length: Number,
  *   point: DOMPoint,
@@ -83,7 +90,7 @@ const getPathProgress = ($path, pathProperty, offset, xLookup) => {
 
 /**
  * @param {TargetsParam} path
- * @param {Number} [offset=0]
+ * @param {number} [offset=0]
  */
 export const createMotionPath = (path, offset = 0) => {
   const $path = getPath(path);

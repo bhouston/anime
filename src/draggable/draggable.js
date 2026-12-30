@@ -90,45 +90,15 @@ import {
  * } from '../types/index.js'
 */
 
+import {
+  DOMProxy,
+} from './proxy.js';
+
 /**
  * @param {Event} e
  */
 const preventDefault = e => {
   if (e.cancelable) e.preventDefault();
-}
-
-class DOMProxy {
-  /** @param {Object} el */
-  constructor(el) {
-    this.el = el;
-    this.zIndex = 0;
-    this.parentElement = null;
-    this.classList = {
-      add: noop,
-      remove: noop,
-    }
-  }
-
-  get x() { return this.el.x || 0 };
-  set x(v) { this.el.x = v };
-
-  get y() { return this.el.y || 0 };
-  set y(v) { this.el.y = v };
-
-  get width() { return this.el.width || 0 };
-  set width(v) { this.el.width = v };
-
-  get height() { return this.el.height || 0 };
-  set height(v) { this.el.height = v };
-
-  getBoundingClientRect() {
-    return {
-      top: this.y,
-      right: this.x,
-      bottom: this.y + this.height,
-      left: this.x + this.width,
-    }
-  }
 }
 
 class Transforms {
@@ -143,8 +113,8 @@ class Transforms {
   }
 
   /**
-   * @param {Number} x
-   * @param {Number} y
+   * @param {number} x
+   * @param {number} y
    * @return {DOMPoint}
    */
   normalizePoint(x, y) {
@@ -156,7 +126,7 @@ class Transforms {
   /**
    * @callback TraverseParentsCallback
    * @param {DOMTarget} $el
-   * @param {Number} i
+   * @param {number} i
    */
 
   /**
@@ -218,6 +188,11 @@ export class Draggable {
    * @param {DraggableParams} [parameters]
    */
   constructor(target, parameters = {}) {
+    // Set these fields before the calls below receive this instance.
+    this.xProp = 'translateX';
+    this.yProp = 'translateY';
+    this.scroll = {x: 0, y: 0};
+    this.overshootCoords = {x: 0, y: 0};
     if (!target) return;
     if (scope.current) scope.current.register(this);
     const paramX = parameters.x;
@@ -227,44 +202,44 @@ export class Draggable {
     const ease = parameters.releaseEase;
     const customEase = ease && parseEase(ease);
     const hasSpring = !isUnd(ease) && !isUnd(/** @type {Spring} */(ease).ease);
-    const xProp = /** @type {String} */(isObj(paramX) && !isUnd(/** @type {Object} */(paramX).mapTo) ? /** @type {Object} */(paramX).mapTo : 'translateX');
-    const yProp = /** @type {String} */(isObj(paramY) && !isUnd(/** @type {Object} */(paramY).mapTo) ? /** @type {Object} */(paramY).mapTo : 'translateY');
+    const xProp = /** @type {string} */(isObj(paramX) && !isUnd(/** @type {Object} */(paramX).mapTo) ? /** @type {Object} */(paramX).mapTo : 'translateX');
+    const yProp = /** @type {string} */(isObj(paramY) && !isUnd(/** @type {Object} */(paramY).mapTo) ? /** @type {Object} */(paramY).mapTo : 'translateY');
     const container = parseDraggableFunctionParameter(parameters.container, this);
     this.containerArray = isArr(container) ? container : null;
     this.$container = /** @type {HTMLElement} */(container && !this.containerArray ? parseTargets(/** @type {DOMTarget} */(container))[0] : doc.body);
     this.useWin = this.$container === doc.body;
     /** @type {Window | HTMLElement} */
     this.$scrollContainer = this.useWin ? win : this.$container;
-    this.$target = /** @type {HTMLElement} */(isObj(target) ? new DOMProxy(target) : parseTargets(target)[0]);
+    this.$target = /** @type {HTMLElement} */(isObj(target) ? new DOMProxy(/** @type {any} */(target)) : parseTargets(target)[0]);
     this.$trigger = /** @type {HTMLElement} */(parseTargets(trigger ? trigger : target)[0]);
     this.fixed = get(this.$target, 'position') === 'fixed';
     // Refreshable parameters
     this.isFinePointer = true;
-    /** @type {[Number, Number, Number, Number]} */
+    /** @type {[number, number, number, number]} */
     this.containerPadding = [0, 0, 0, 0];
-    /** @type {Number} */
+    /** @type {number} */
     this.containerFriction = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.releaseContainerFriction = 0;
-    /** @type {Number|Array<Number>} */
+    /** @type {number|Array<number>} */
     this.snapX = 0;
-    /** @type {Number|Array<Number>} */
+    /** @type {number|Array<number>} */
     this.snapY = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.scrollSpeed = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.scrollThreshold = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.dragSpeed = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.dragThreshold = 3;
-    /** @type {Number} */
+    /** @type {number} */
     this.maxVelocity = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.minVelocity = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.velocityMultiplier = 0;
-    /** @type {Boolean|DraggableCursorParams} */
+    /** @type {boolean|DraggableCursorParams} */
     this.cursor = false;
     /** @type {Spring} */
     this.releaseXSpring = hasSpring ? /** @type {Spring} */(ease) : new Spring({
@@ -280,7 +255,7 @@ export class Draggable {
     });
     /** @type {EasingFunction} */
     this.releaseEase = customEase || eases.outQuint;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.hasReleaseSpring = hasSpring;
     /** @type {Callback<this>} */
     this.onGrab = parameters.onGrab || noop;
@@ -298,7 +273,7 @@ export class Draggable {
     this.onResize = parameters.onResize || noop;
     /** @type {Callback<this>} */
     this.onAfterResize = parameters.onAfterResize || noop;
-    /** @type {[Number, Number]} */
+    /** @type {[number, number]} */
     this.disabled = [0, 0];
     /** @type {AnimatableParams} */
     const animatableParams = {};
@@ -336,34 +311,33 @@ export class Draggable {
     this.destY = 0;
     this.deltaX = 0;
     this.deltaY = 0;
-    this.scroll = {x: 0, y: 0};
-    /** @type {[Number, Number, Number, Number]} */
+    /** @type {[number, number, number, number]} */
     this.coords = [this.x, this.y, 0, 0]; // x, y, temp x, temp y
-    /** @type {[Number, Number]} */
+    /** @type {[number, number]} */
     this.snapped = [0, 0]; // x, y
-    /** @type {[Number, Number, Number, Number, Number, Number, Number, Number]} */
+    /** @type {[number, number, number, number, number, number, number, number]} */
     this.pointer = [0, 0, 0, 0, 0, 0, 0, 0]; // x1, y1, x2, y2, temp x1, temp y1, temp x2, temp y2
-    /** @type {[Number, Number]} */
+    /** @type {[number, number]} */
     this.scrollView = [0, 0]; // w, h
-    /** @type {[Number, Number, Number, Number]} */
+    /** @type {[number, number, number, number]} */
     this.dragArea = [0, 0, 0, 0]; // x, y, w, h
-    /** @type {[Number, Number, Number, Number]} */
+    /** @type {[number, number, number, number]} */
     this.containerBounds = [-maxValue, maxValue, maxValue, -maxValue]; // t, r, b, l
-    /** @type {[Number, Number, Number, Number]} */
+    /** @type {[number, number, number, number]} */
     this.scrollBounds = [0, 0, 0, 0]; // t, r, b, l
-    /** @type {[Number, Number, Number, Number]} */
+    /** @type {[number, number, number, number]} */
     this.targetBounds = [0, 0, 0, 0]; // t, r, b, l
-    /** @type {[Number, Number]} */
+    /** @type {[number, number]} */
     this.window = [0, 0]; // w, h
-    /** @type {[Number, Number, Number]} */
+    /** @type {[number, number, number]} */
     this.velocityStack = [0, 0, 0];
-    /** @type {Number} */
+    /** @type {number} */
     this.velocityStackIndex = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.velocityTime = now();
-    /** @type {Number} */
+    /** @type {number} */
     this._velocity = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.angle = 0;
     /** @type {JSAnimation} */
     this.cursorStyles = null;
@@ -376,7 +350,6 @@ export class Draggable {
     /** @type {JSAnimation} */
     this.touchActionStyles = null;
     this.transforms = new Transforms(this.$target);
-    this.overshootCoords = { x: 0, y: 0 };
     const overshootDuration = fromMs(1);
     this.overshootTicker = new Timer({
       autoplay: false,
@@ -469,9 +442,9 @@ export class Draggable {
   }
 
   /**
-   * @param  {Number} dx
-   * @param  {Number} dy
-   * @return {Number}
+   * @param  {number} dx
+   * @param  {number} dy
+   * @return {number}
    */
   computeVelocity(dx, dy) {
     const prevTime = this.velocityTime;
@@ -493,8 +466,8 @@ export class Draggable {
   }
 
   /**
-   * @param {Number}  x
-   * @param {Boolean} [muteUpdateCallback]
+   * @param {number}  x
+   * @param {boolean} [muteUpdateCallback]
    * @return {this}
    */
   setX(x, muteUpdateCallback = false) {
@@ -511,8 +484,8 @@ export class Draggable {
   }
 
   /**
-   * @param {Number}  y
-   * @param {Boolean} [muteUpdateCallback]
+   * @param {number}  y
+   * @param {boolean} [muteUpdateCallback]
    * @return {this}
    */
   setY(y, muteUpdateCallback = false) {
@@ -529,7 +502,7 @@ export class Draggable {
   }
 
   get x() {
-    return round(/** @type {Number} */(this.animate[this.xProp]()), globals.precision);
+    return round(/** @type {number} */(this.animate[this.xProp]()), globals.precision);
   }
 
   set x(x) {
@@ -537,7 +510,7 @@ export class Draggable {
   }
 
   get y() {
-    return round(/** @type {Number} */(this.animate[this.yProp]()), globals.precision);
+    return round(/** @type {number} */(this.animate[this.yProp]()), globals.precision);
   }
 
   set y(y) {
@@ -653,9 +626,9 @@ export class Draggable {
 
   /**
    * @param  {Array} bounds
-   * @param  {Number} x
-   * @param  {Number} y
-   * @return {Number}
+   * @param  {number} x
+   * @param  {number} y
+   * @return {number}
    */
   isOutOfBounds(bounds, x, y) {
     // Returns 0 if not OB, 1 if x is OB, 2 if y is OB, 3 if both x and y are OB
@@ -673,7 +646,7 @@ export class Draggable {
     const paramY = params.y;
     const container = parseDraggableFunctionParameter(params.container, this);
     const cp = parseDraggableFunctionParameter(params.containerPadding, this) || 0;
-    const containerPadding = /** @type {[Number, Number, Number, Number]} */(isArr(cp) ? cp : [cp, cp, cp, cp]);
+    const containerPadding = /** @type {[number, number, number, number]} */(isArr(cp) ? cp : [cp, cp, cp, cp]);
     const cx = this.x;
     const cy = this.y;
     const parsedCursorStyles = parseDraggableFunctionParameter(params.cursor, this);
@@ -815,8 +788,8 @@ export class Draggable {
   }
 
   /**
-   * @param {Number} [duration]
-   * @param {Number} [gap]
+   * @param {number} [duration]
+   * @param {number} [gap]
    * @param {EasingParam} [ease]
    * @return {this}
    */
@@ -858,8 +831,8 @@ export class Draggable {
   }
 
   /**
-   * @param  {Number} [duration]
-   * @param  {Number} [gap]
+   * @param  {number} [duration]
+   * @param  {number} [gap]
    * @param  {EasingParam} [ease]
    * @return {this}
    */
@@ -928,7 +901,7 @@ export class Draggable {
       this.targetStyles.revert();
       this.targetStyles = null;
     }
-    const z = /** @type {Number} */(get(this.$target, 'zIndex', false));
+    const z = /** @type {number} */(get(this.$target, 'zIndex', false));
     zIndex = (z > zIndex ? z : zIndex) + 1;
     this.targetStyles = set(this.$target, { zIndex });
     if (this.triggerStyles) {

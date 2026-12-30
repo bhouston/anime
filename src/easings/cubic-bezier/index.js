@@ -1,8 +1,4 @@
 import {
-  abs,
-} from '../../core/helpers.js';
-
-import {
   none,
 } from '../none.js';
 
@@ -22,18 +18,18 @@ import {
  */
 
 /**
- * @param  {Number} aT
- * @param  {Number} aA1
- * @param  {Number} aA2
- * @return {Number}
+ * @param  {number} aT
+ * @param  {number} aA1
+ * @param  {number} aA2
+ * @return {number}
  */
 const calcBezier = (aT, aA1, aA2) => (((1 - 3 * aA2 + 3 * aA1) * aT + (3 * aA2 - 6 * aA1)) * aT + (3 * aA1)) * aT;
 
 /**
- * @param  {Number} aX
- * @param  {Number} mX1
- * @param  {Number} mX2
- * @return {Number}
+ * @param  {number} aX
+ * @param  {number} mX1
+ * @param  {number} mX2
+ * @return {number}
  */
 const binarySubdivide = (aX, mX1, mX2) => {
   let aA = 0, aB = 1, currentX, currentT, i = 0;
@@ -45,7 +41,7 @@ const binarySubdivide = (aX, mX1, mX2) => {
     } else {
       aA = currentT;
     }
-  } while (abs(currentX) > .0000001 && ++i < 100);
+  } while (Math.abs(currentX) > .0000001 && ++i < 100);
   return currentT;
 }
 

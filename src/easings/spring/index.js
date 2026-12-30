@@ -200,7 +200,7 @@ export class Spring {
   /**
    * Lowest settlingDuration stretch can reach, the rest detection window scaled to the current
    * time unit. stretch refuses any target at or below it.
-   * @return {Number}
+   * @return {number}
    */
   get minSettlingDuration() {
     return fromMs(this.restDuration);
@@ -210,7 +210,7 @@ export class Spring {
    * Retunes stiffness, damping and velocity so the spring settles at the given duration,
    * keeping its bounce and curve shape. Targets at or below minSettlingDuration are refused,
    * and a target below what the parameter bounds allow lands on that reachable floor instead.
-   * @param {Number} duration The target settlingDuration
+   * @param {number} duration The target settlingDuration
    * @return {this}
    */
   stretch(duration) {
@@ -240,6 +240,9 @@ export class Spring {
     return this;
   }
 
+  /**
+   * @returns {number}
+   */
   get bounce() {
     return this.bn;
   }
@@ -260,6 +263,9 @@ export class Spring {
     this.compute();
   }
 
+  /**
+   * @returns {number}
+   */
   get stiffness() {
     return this.s;
   }
@@ -270,6 +276,9 @@ export class Spring {
     this.compute();
   }
 
+  /**
+   * @returns {number}
+   */
   get damping() {
     return this.d;
   }
@@ -280,6 +289,9 @@ export class Spring {
     this.compute();
   }
 
+  /**
+   * @returns {number}
+   */
   get mass() {
     return this.m;
   }
@@ -289,6 +301,9 @@ export class Spring {
     this.compute();
   }
 
+  /**
+   * @returns {number}
+   */
   get velocity() {
     return this.v;
   }

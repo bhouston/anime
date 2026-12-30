@@ -90,12 +90,12 @@ const easingToLinear = (fn, samples = 100) => {
   return `linear(${points.join(', ')})`;
 }
 
-/** @type {Record<String, String>} */
+/** @type {Record<string, string>} */
 const WAAPIEasesLookups = Object.create(null);
 
 /**
  * @param  {EasingParam} ease
- * @return {String}
+ * @return {string}
  */
 const parseWAAPIEasing = (ease) => {
   let parsedEase = 'linear';
@@ -147,12 +147,12 @@ const validIndividualTransforms = /*#__PURE__*/ (() => [...transformsShorthands,
 let transformsPropertiesRegistered = null;
 
 /**
- * @param  {String} propName
+ * @param  {string} propName
  * @param  {WAAPIKeyframeValue} value
  * @param  {DOMTarget} $el
- * @param  {Number} i
+ * @param  {number} i
  * @param  {DOMTargetsArray} parsedTargets
- * @return {String}
+ * @return {string}
  */
 const normalizeTweenValue = (propName, value, $el, i, parsedTargets) => {
   // Do not try to compute strings with getFunctionValue otherwise it will convert CSS variables
@@ -165,10 +165,10 @@ const normalizeTweenValue = (propName, value, $el, i, parsedTargets) => {
 
 /**
  * @param  {DOMTarget} $el
- * @param  {String} propName
+ * @param  {string} propName
  * @param  {WAAPIKeyframeValue} from
  * @param  {WAAPIKeyframeValue} to
- * @param  {Number} i
+ * @param  {number} i
  * @param  {DOMTargetsArray} parsedTargets
  * @return {WAAPITweenValue}
  */
@@ -183,6 +183,15 @@ const parseIndividualTweenValue = ($el, propName, from, to, i, parsedTargets) =>
     tweenValue = isArr(to) ? to.map((/** @type {any} */v) => normalizeTweenValue(propName, v, $el, i, parsedTargets)) : computedTo;
   }
   return tweenValue;
+}
+
+/**
+ * @param  {number|boolean} loop
+ * @return {number}
+ */
+const countIterations = loop => {
+  if (typeof loop === 'boolean') return loop ? Infinity : 1;
+  return loop === Infinity ? Infinity : typeof loop === 'number' && !isNaN(loop) ? loop + 1 : 1;
 }
 
 export class WAAPIAnimation {
@@ -227,10 +236,10 @@ export class WAAPIAnimation {
 
     const autoplay = setValue(params.autoplay, globals.defaults.autoplay);
     const scroll = autoplay && /** @type {ScrollObserver} */(autoplay).link ? autoplay : false;
-    const alternate = params.alternate && /** @type {Boolean} */(params.alternate) === true;
-    const reversed = params.reversed && /** @type {Boolean} */(params.reversed) === true;
+    const alternate = params.alternate && /** @type {boolean} */(params.alternate) === true;
+    const reversed = params.reversed && /** @type {boolean} */(params.reversed) === true;
     const loop = setValue(params.loop, globals.defaults.loop);
-    const iterations = /** @type {Number} */((loop === true || loop === Infinity) ? Infinity : isNum(loop) ? loop + 1 : 1);
+    const iterations = countIterations(loop);
     /** @type {PlaybackDirection} */
     const direction = alternate ? reversed ? 'alternate-reverse' : 'alternate' : reversed ? 'reverse' : 'normal';
     /** @type {FillMode} */
@@ -244,25 +253,25 @@ export class WAAPIAnimation {
     this.controlAnimation = null;
     /** @type {Callback<this>} */
     this.onComplete = params.onComplete || /** @type {Callback<WAAPIAnimation>} */(/** @type {unknown} */(globals.defaults.onComplete));
-    /** @type {Number} */
+    /** @type {number} */
     this._duration = 0;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.muteCallbacks = false;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.completed = false;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.paused = !autoplay || scroll !== false;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.reversed = reversed;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.persist = setValue(params.persist, globals.defaults.persist);
-    /** @type {Boolean|ScrollObserver} */
+    /** @type {boolean|ScrollObserver} */
     this.autoplay = autoplay;
-    /** @type {Number} */
-    this._speed = setValue(params.playbackRate, globals.defaults.playbackRate);
+    /** @type {number} */
+    this._speed = /** @type {number} */(setValue(params.playbackRate, globals.defaults.playbackRate));
     /** @type {Function} */
     this._resolve = noop; // Used by .then()
-    /** @type {Number} */
+    /** @type {number} */
     this._completed = 0;
     /** @type {Array.<Object>} */
     this._inlineStyles = [];
@@ -280,12 +289,12 @@ export class WAAPIAnimation {
       const keyEasing = isFnc(easeFunctionResult) || isStr(easeFunctionResult) ? easeFunctionResult : easeToParse;
 
       const spring = /** @type {Spring} */(easeToParse).ease && easeToParse;
-      /** @type {String} */
+      /** @type {string} */
       const easing = parseWAAPIEasing(keyEasing);
 
-      /** @type {Number} */
+      /** @type {number} */
       const duration = spring ? /** @type {Spring} */(spring)._settlingDuration : toMs(getFunctionValue(setValue(params.duration, globals.defaults.duration), $el, i, parsedTargets, null));
-      /** @type {Number} */
+      /** @type {number} */
       const delay = toMs(getFunctionValue(setValue(params.delay, globals.defaults.delay), $el, i, parsedTargets, null));
       /** @type {CompositeOperation} */
       const composite = /** @type {CompositeOperation} */(setValue(params.composition, 'replace'));
@@ -311,13 +320,13 @@ export class WAAPIAnimation {
           const tweenOptionsSpring = /** @type {Spring} */(tweenOptionsEase).ease && tweenOptionsEase;
           const to = /** @type {WAAPITweenOptions} */(tweenOptions).to;
           const from = /** @type {WAAPITweenOptions} */(tweenOptions).from;
-          /** @type {Number} */
+          /** @type {number} */
           tweenParams.duration = tweenOptionsSpring ? /** @type {Spring} */(tweenOptionsSpring)._settlingDuration : isUnd(tweenOptions.duration) ? duration : toMs(getFunctionValue(tweenOptions.duration, $el, i, parsedTargets, null));
-          /** @type {Number} */
+          /** @type {number} */
           tweenParams.delay = isUnd(tweenOptions.delay) ? delay : toMs(getFunctionValue(tweenOptions.delay, $el, i, parsedTargets, null));
           /** @type {CompositeOperation} */
           tweenParams.composite = /** @type {CompositeOperation} */(setValue(tweenOptions.composition, composite));
-          /** @type {String} */
+          /** @type {string} */
           tweenParams.easing = parseWAAPIEasing(tweenOptionsEase);
           parsedPropertyValue = parseIndividualTweenValue($el, name, from, to, i, parsedTargets);
           if (individualTransformProperty) {
@@ -368,7 +377,7 @@ export class WAAPIAnimation {
    */
 
   /**
-   * @param  {forEachCallback|String} callback
+   * @param  {forEachCallback|string} callback
    * @return {this}
    */
   forEach(callback) {
@@ -379,6 +388,9 @@ export class WAAPIAnimation {
     return this;
   }
 
+  /**
+   * @returns {number}
+   */
   get speed() {
     return this._speed;
   }
@@ -462,8 +474,8 @@ export class WAAPIAnimation {
   }
 
  /**
-  * @param {Number} time
-  * @param {Boolean} muteCallbacks
+  * @param {number} time
+  * @param {boolean} muteCallbacks
   */
   seek(time, muteCallbacks = false) {
     this.muteCallbacks = muteCallbacks;

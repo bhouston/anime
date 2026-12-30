@@ -1,10 +1,4 @@
 import {
-  ceil,
-  clamp,
-  floor,
-} from '../../core/helpers.js';
-
-import {
   makeTweakable,
 } from '../../core/globals.js';
 
@@ -15,6 +9,17 @@ import {
 */
 
 /**
+ * @param  {number} t
+ * @param  {number} steps
+ * @param  {boolean} [fromStart]
+ * @return {number}
+ */
+const stepAt = (t, steps, fromStart) => {
+  const scaled = (t < 0 ? 0 : t > 1 ? 1 : t) * steps;
+  return (fromStart ? Math.ceil(scaled) : Math.floor(scaled)) * (1 / steps);
+}
+
+/**
  * Steps ease implementation https://developer.mozilla.org/fr/docs/Web/CSS/transition-timing-function
  * Only covers 'end' and 'start' jumpterms
  * @param  {Number} steps
@@ -22,8 +27,7 @@ import {
  * @return {EasingFunction}
  */
 const stepsFactory = (steps = 10, fromStart) => {
-  const roundMethod = fromStart ? ceil : floor;
-  return t => roundMethod(clamp(t, 0, 1) * steps) * (1 / steps);
+  return t => stepAt(t, steps, fromStart);
 }
 
 /** Creates an easing that moves in equal steps. */

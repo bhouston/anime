@@ -76,7 +76,7 @@ export const decomposedOriginalValue = {
  * @return {T|D}
  */
 export const setValue = (targetValue, defaultValue) => {
-  return isUnd(targetValue) ? defaultValue : targetValue;
+  return targetValue === undefined ? defaultValue : targetValue;
 }
 
 /**
@@ -199,10 +199,10 @@ export const getOriginalAnimatableValue = (target, propName, tweenType, inlineVa
 }
 
 /**
- * @param  {Number} x
- * @param  {Number} y
- * @param  {String} operator
- * @return {Number}
+ * @param  {number} x
+ * @param  {number} y
+ * @param  {string} operator
+ * @return {number}
  */
 export const getRelativeValue = (x, y, operator) => {
   return operator === '-' ? x - y :
@@ -211,7 +211,7 @@ export const getRelativeValue = (x, y, operator) => {
 }
 
 /**
- * @param  {String|Number|Object} rawValue
+ * @param  {string|number|Object} rawValue
  * @return {TweenDecomposedValue}
  */
 export const decomposeRawValue = rawValue => {

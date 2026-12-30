@@ -4,7 +4,6 @@ import {
 } from '../core/consts.js';
 
 import {
-  sqrt,
   isFnc,
 } from '../core/helpers.js';
 
@@ -20,17 +19,29 @@ import {
 */
 
 /**
+ * The mean of the two axis scales of a matrix
+ * @param  {number} a
+ * @param  {number} b
+ * @param  {number} c
+ * @param  {number} d
+ * @return {number}
+ */
+const matrixScale = (a, b, c, d) => {
+  const scaleX = Math.sqrt(a * a + b * b);
+  const scaleY = Math.sqrt(c * c + d * d);
+  return (scaleX + scaleY) / 2;
+}
+
+/**
  * @param {SVGGeometryElement} [$el]
- * @return {Number}
+ * @return {number}
  */
 const getScaleFactor = $el => {
   let scaleFactor = 1;
   if ($el && $el.getCTM) {
     const ctm = $el.getCTM();
     if (ctm) {
-      const scaleX = sqrt(ctm.a * ctm.a + ctm.b * ctm.b);
-      const scaleY = sqrt(ctm.c * ctm.c + ctm.d * ctm.d);
-      scaleFactor = (scaleX + scaleY) / 2;
+      scaleFactor = matrixScale(ctm.a, ctm.b, ctm.c, ctm.d);
     }
   }
   return scaleFactor;

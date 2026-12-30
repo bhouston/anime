@@ -4,33 +4,42 @@ import {
 
 /**
  * @typedef {Object} RandomParams
- * @property {Number} [min]
- * @property {Number} [max]
- * @property {Number} [decimals]
- * @property {Number|false} [seed] A number seeds a deterministic sequence, false or omitted is unseeded.
- * @property {Boolean} [perTarget] When true the call returns a generator anime invokes once per target.
+ * @property {number} [min]
+ * @property {number} [max]
+ * @property {number} [decimals]
+ * @property {number|false} [seed] A number seeds a deterministic sequence, false or omitted is unseeded.
+ * @property {boolean} [perTarget] When true the call returns a generator anime invokes once per target.
  */
 
 /**
  * A 2-arg numeric RNG, the form randomPick and shuffle call.
  * @callback RandomFunction
- * @param {Number} min
- * @param {Number} max
- * @return {Number}
+ * @param {number} min
+ * @param {number} max
+ * @return {number}
  */
 
 let _seed = 0;
 
 /**
+ * Spreads a draw in [0, 1) over min to max (inclusive), in steps of 1 / m
+ * @param  {number} draw
+ * @param  {number} min
+ * @param  {number} max
+ * @param  {number} m
+ * @return {number}
+ */
+const spreadDraw = (draw, min, max, m) => Math.floor((draw * (max - min + (1 / m)) + min) * m) / m;
+
+/**
  * Generates a random number between min and max (inclusive) with optional decimal precision.
- * @param  {Number} [min=0]
- * @param  {Number} [max=1]
- * @param  {Number} [decimalLength=0]
- * @return {Number}
+ * @param  {number} [min=0]
+ * @param  {number} [max=1]
+ * @param  {number} [decimalLength=0]
+ * @return {number}
  */
 const randomNumber = (min = 0, max = 1, decimalLength = 0) => {
-  const m = 10 ** decimalLength;
-  return Math.floor((Math.random() * (max - min + (1 / m)) + min) * m) / m;
+  return spreadDraw(Math.random(), min, max, Math.pow(10, decimalLength));
 }
 
 /**
@@ -38,10 +47,10 @@ const randomNumber = (min = 0, max = 1, decimalLength = 0) => {
  * a params object draws a number, or a per target generator with perTarget. min, max and decimals can
  * be overridden per call.
  *
- * @param  {Number} [seed] The seed value, undefined advances a shared counter.
- * @param  {Number} [seededMin=0] Default minimum of the returned generator.
- * @param  {Number} [seededMax=1] Default maximum of the returned generator.
- * @param  {Number} [seededDecimalLength=0] Default decimal places of the returned generator.
+ * @param  {number} [seed] The seed value, undefined advances a shared counter.
+ * @param  {number} [seededMin=0] Default minimum of the returned generator.
+ * @param  {number} [seededMax=1] Default maximum of the returned generator.
+ * @param  {number} [seededDecimalLength=0] Default decimal places of the returned generator.
  */
 export const createSeededRandom = (seed, seededMin = 0, seededMax = 1, seededDecimalLength = 0) => {
   let t = seed === undefined ? _seed++ : seed;
@@ -49,36 +58,35 @@ export const createSeededRandom = (seed, seededMin = 0, seededMax = 1, seededDec
     t += 0x6D2B79F5;
     t = Math.imul(t ^ t >>> 15, t | 1);
     t ^= t + Math.imul(t ^ t >>> 7, t | 61);
-    const m = 10 ** decimalLength;
-    return Math.floor(((((t ^ t >>> 14) >>> 0) / 4294967296) * (max - min + (1 / m)) + min) * m) / m;
+    return spreadDraw(((t ^ t >>> 14) >>> 0) / 4294967296, min, max, Math.pow(10, decimalLength));
   }
   /**
    * @overload
-   * @param {Number} [min]
-   * @param {Number} [max]
-   * @param {Number} [decimalLength]
-   * @return {Number}
+   * @param {number} [min]
+   * @param {number} [max]
+   * @param {number} [decimalLength]
+   * @return {number}
    *
    * @overload
    * @param {RandomParams & {
    *   perTarget: true,
    * }} opts
-   * @return {() => Number}
+   * @return {() => number}
    *
    * @overload
    * @param {RandomParams & {
    *   perTarget?: false,
    * }} opts
-   * @return {Number}
+   * @return {number}
    *
    * @overload
    * @param {RandomParams} opts
-   * @return {Number | (() => Number)}
+   * @return {number | (() => number)}
    *
-   * @param {Number|RandomParams} [minOrOpts]
-   * @param {Number} [max]
-   * @param {Number} [decimalLength]
-   * @return {Number | (() => Number)}
+   * @param {number|RandomParams} [minOrOpts]
+   * @param {number} [max]
+   * @param {number} [decimalLength]
+   * @return {number | (() => number)}
    */
   function rng(minOrOpts = seededMin, max = seededMax, decimalLength = seededDecimalLength) {
     if (minOrOpts !== null && typeof minOrOpts === 'object') {
@@ -96,15 +104,15 @@ export const createSeededRandom = (seed, seededMin = 0, seededMax = 1, seededDec
 /**
  * Creates the per draw generator for a params object, seeded when seed is a number, unseeded otherwise.
  * @param  {RandomParams} opts
- * @return {() => Number}
+ * @return {() => number}
  */
 const createRandomGenerator = (opts) => {
   const min = opts.min == null ? 0 : opts.min;
   const max = opts.max == null ? 1 : opts.max;
   const decimals = opts.decimals == null ? 0 : opts.decimals;
   if (opts.seed === undefined || opts.seed === false) return () => randomNumber(min, max, decimals);
-  const rng = createSeededRandom(/** @type {Number} */(opts.seed), min, max, decimals);
-  return () => /** @type {Number} */(rng());
+  const rng = createSeededRandom(/** @type {number} */(opts.seed), min, max, decimals);
+  return () => /** @type {number} */(rng());
 }
 
 /**
@@ -124,35 +132,35 @@ const randomTweakable = makeTweakable('Random', 'random', resolveRandomFromOpts)
  * generator when perTarget is true.
  *
  * @overload
- * @param {Number} [min]
- * @param {Number} [max]
- * @param {Number} [decimalLength]
- * @return {Number}
+ * @param {number} [min]
+ * @param {number} [max]
+ * @param {number} [decimalLength]
+ * @return {number}
  *
  * @overload
  * @param {RandomParams & {
  *   perTarget: true,
  * }} opts
- * @return {() => Number}
+ * @return {() => number}
  *
  * @overload
  * @param {RandomParams & {
  *   perTarget?: false,
  * }} opts
- * @return {Number}
+ * @return {number}
  *
  * @overload
  * @param {RandomParams} opts
- * @return {Number | (() => Number)}
+ * @return {number | (() => number)}
  *
- * @param  {Number|RandomParams} [min=0] The minimum value, or a params object.
- * @param  {Number} [max=1] The maximum value, inclusive.
- * @param  {Number} [decimalLength=0] Number of decimal places to round to.
- * @return {Number | (() => Number)} A number, or a per target generator.
+ * @param  {number|RandomParams} [min=0] The minimum value, or a params object.
+ * @param  {number} [max=1] The maximum value, inclusive.
+ * @param  {number} [decimalLength=0] Number of decimal places to round to.
+ * @return {number | (() => number)} A number, or a per target generator.
  */
 export function random(min = 0, max = 1, decimalLength = 0) {
   if (min !== null && typeof min === 'object') return randomTweakable(/** @type {RandomParams} */(min));
-  return randomNumber(/** @type {Number} */(min), max, decimalLength);
+  return randomNumber(/** @type {number} */(min), max, decimalLength);
 }
 
 /**
@@ -165,20 +173,20 @@ export function random(min = 0, max = 1, decimalLength = 0) {
  * @return {T}
  *
  * @overload
- * @param {String} items
+ * @param {string} items
  * @param {RandomFunction} [rnd]
- * @return {String}
+ * @return {string}
  *
  * @template T
  * @overload
- * @param {String | readonly T[]} items
+ * @param {string | readonly T[]} items
  * @param {RandomFunction} [rnd]
- * @return {String | T}
+ * @return {string | T}
  *
  * @template T
- * @param    {String | readonly T[]} items - The array or string to pick from
+ * @param    {string | readonly T[]} items - The array or string to pick from
  * @param    {RandomFunction} [rng] - Optional RNG, defaults to random
- * @return   {String | T} A random element from the array or character from the string
+ * @return   {string | T} A random element from the array or character from the string
  */
 export const randomPick = (items, rng = /** @type {RandomFunction} */(random)) => items[rng(0, items.length - 1)];
 

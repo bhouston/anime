@@ -6,12 +6,9 @@ import {
   isStr,
   isFnc,
   clamp,
-  sqrt,
-  cos,
   sin,
   asin,
   PI,
-  pow,
 } from '../../core/helpers.js';
 
 import { none } from '../none.js';
@@ -33,10 +30,49 @@ import { makeTweakable } from '../../core/globals.js';
  * @param  {Number} p
  * @return {EasingFunction}
  */
-const easeInPower = p => t => pow(t, p);
+const easeInPower = p => t => powerIn(t, p);
 
-/** @type {EasingFunction} */
-const easeInExpo = t => (pow(2, 10 * t) - 1) / 1023;
+/**
+ * @param  {number} t
+ * @param  {number} p
+ * @return {number}
+ */
+const powerIn = (t, p) => Math.pow(t, p);
+
+/**
+ * @param  {number} t
+ * @return {number}
+ */
+const easeInExpo = t => (Math.pow(2, 10 * t) - 1) / 1023;
+
+/**
+ * @param  {number} t
+ * @return {number}
+ */
+const easeInSine = t => 1 - Math.cos(t * (Math.PI / 2));
+
+/**
+ * @param  {number} t
+ * @return {number}
+ */
+const easeInCirc = t => 1 - Math.sqrt(1 - t * t);
+
+/**
+ * @param  {number} t
+ * @return {number}
+ */
+const easeInBounce = t => {
+  let pow2, b = 4;
+  while (t < ((pow2 = Math.pow(2, --b)) - 1) / 11 && b);
+  return 1 / Math.pow(4, 3 - b) - 7.5625 * Math.pow((pow2 * 3 - 2) / 22 - t, 2);
+}
+
+/**
+ * @param  {number} t
+ * @param  {number} overshoot
+ * @return {number}
+ */
+const backIn = (t, overshoot) => (overshoot + 1) * t * t * t - overshoot * t * t;
 
 /**
  * @callback EaseType
@@ -81,24 +117,19 @@ const powers = {
  * (c) 2001 Robert Penner
  */
 
-const halfPI = PI / 2;
 const doublePI = PI * 2;
 
 /** @type {Record<String, EasingFunctionWithParams|EasingFunction>} */
 const easeInFunctions = {
   /** @type {EasingFunction} */
-  Sine: t => 1 - cos(t * halfPI),
+  Sine: easeInSine,
   /** @type {EasingFunction} */
-  Circ: t => 1 - sqrt(1 - t * t),
+  Circ: easeInCirc,
   Expo: easeInExpo,
   /** @type {EasingFunction} */
-  Bounce: t => {
-    let pow2, b = 4;
-    while (t < ((pow2 = pow(2, --b)) - 1) / 11 && b);
-    return 1 / pow(4, 3 - b) - 7.5625 * pow((pow2 * 3 - 2) / 22 - t, 2);
-  },
+  Bounce: easeInBounce,
   /** @type {BackEasing} */
-  Back: (overshoot = 1.7) => t => (+overshoot + 1) * t * t * t - +overshoot * t * t,
+  Back: (overshoot = 1.7) => t => backIn(t, +overshoot),
   /** @type {ElasticEasing} */
   Elastic: (amplitude = 1, period = .3) => {
     const a = clamp(+amplitude, 1, 10);

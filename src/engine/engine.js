@@ -42,13 +42,13 @@ import {
  * } from '../types/index.js'
 */
 
-/** @type {(callback: (timestamp?: Number) => void, delay?: Number) => Number|NodeJS.Timeout} */
+/** @type {(callback: (timestamp?: number) => void, delay?: number) => number|NodeJS.Timeout} */
 const engineTickMethod = /*#__PURE__*/ (() => isBrowser ? requestAnimationFrame : setTimeout)();
 const engineCancelMethod = /*#__PURE__*/ (() => isBrowser ? cancelAnimationFrame : clearTimeout)();
 
 class Engine extends Clock {
 
-  /** @param {Number} [initTime] */
+  /** @param {number} [initTime] */
   constructor(initTime) {
     super(initTime);
     this.useDefaultMainLoop = true;
@@ -56,17 +56,17 @@ class Engine extends Clock {
     /** @type {DefaultsParams} */
     this.defaults = defaults;
     this.paused = false;
-    /** @type {Number|NodeJS.Timeout} */
+    /** @type {number|NodeJS.Timeout} */
     this.reqId = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this._lastTime = initTime;
-    /** @type {Number} */
+    /** @type {number} */
     this._lastStartTime = initTime;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this._ticking = false;
   }
 
-  /** @param {Number} [time] A timestamp of the performance.now() clock, like the one of requestAnimationFrame */
+  /** @param {number} [time] A timestamp of the performance.now() clock, like the one of requestAnimationFrame */
   update(time = now()) {
     const period = time - this._currentTime;
     this._currentTime = time;
@@ -114,7 +114,7 @@ class Engine extends Clock {
 
   pause() {
     this.paused = true;
-    engineCancelMethod(/** @type {NodeJS.Timeout & Number} */(this.reqId));
+    engineCancelMethod(/** @type {NodeJS.Timeout & number} */(this.reqId));
     this.reqId = 0;
     return this;
   }
@@ -126,6 +126,9 @@ class Engine extends Clock {
   }
 
   // Getter and setter for speed
+  /**
+   * @returns {number}
+   */
   get speed() {
     return this._speed;
   }
@@ -148,7 +151,7 @@ class Engine extends Clock {
   set timeUnit(unit) {
     const timeScale = unit === 's' ? K : 1;
     if (globals.timeScale !== timeScale) {
-      /** @type {Number} */
+      /** @type {number} */
       (this.defaults.duration) *= globals.timeScale / timeScale;
       globals.timeScale = timeScale;
     }
@@ -177,7 +180,7 @@ export const engine = /*#__PURE__*/(() => {
   return engine;
 })();
 
-/** @param {Number} time */
+/** @param {number} time */
 const holdLateTimers = time => {
   for (let child = /** @type {Tickable} */(engine._head); child; child = /** @type {Tickable} */(child._next)) {
     const timeToLastRender = child._currentTime / (child._speed * engine._speed);
@@ -186,7 +189,7 @@ const holdLateTimers = time => {
 }
 
 // Render at the requestAnimationFrame timestamp, the time of the display frame, so each step follows the display and not the work that runs before this callback.
-/** @param {Number} [timestamp] */
+/** @param {number} [timestamp] */
 const tickEngine = timestamp => {
   if (engine._head) {
     // Wait one engine frame in Node, which has no display to wait for, requestAnimationFrame ignores the delay.
@@ -199,7 +202,7 @@ const tickEngine = timestamp => {
 
 // Start the frame slots with no previous tick and the delta one frame before the first frame after a wake, so that frame ticks,
 // starts a new frame slot, and measures one frame instead of the time the engine slept.
-/** @param {Number} [time] */
+/** @param {number} [time] */
 const wakeEngine = (time = now()) => {
   // Hold a frame that started before the wake at the time of the wake, its timestamp moves the resumed timers back.
   if (time < engine._currentTime) time = engine._currentTime;

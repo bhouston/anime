@@ -85,8 +85,8 @@ import {
 
 /**
  * @typedef {Object} LayoutAnimationTimingsParams
- * @property {Number|FunctionValue} [delay]
- * @property {Number|FunctionValue} [duration]
+ * @property {number|FunctionValue} [delay]
+ * @property {number|FunctionValue} [duration]
  * @property {EasingParam|FunctionValue} [ease]
  */
 
@@ -100,9 +100,9 @@ import {
 
 /**
  * @typedef {Object} LayoutSpecificAnimationParams
- * @property {Number|String} [id]
- * @property {Number|FunctionValue} [delay]
- * @property {Number|FunctionValue} [duration]
+ * @property {number|string} [id]
+ * @property {number|FunctionValue} [delay]
+ * @property {number|FunctionValue} [duration]
  * @property {EasingParam|FunctionValue} [ease]
  * @property {EasingParam} [playbackEase]
  * @property {LayoutStateParams} [swapAt]
@@ -119,7 +119,7 @@ import {
 /**
  * @typedef {Object} LayoutOptions
  * @property {LayoutChildrenParam} [children]
- * @property {Array<String>} [properties]
+ * @property {Array<string>} [properties]
  */
 
 /**
@@ -144,45 +144,45 @@ import {
 
 /**
  * @typedef {Object} LayoutNode
- * @property {String} id
+ * @property {string} id
  * @property {DOMTarget} $el
- * @property {Number} index
+ * @property {number} index
  * @property {Array<DOMTarget>} targets
- * @property {Number} delay
- * @property {Number} duration
+ * @property {number} delay
+ * @property {number} duration
  * @property {EasingParam} ease
  * @property {DOMTarget} $measure
  * @property {LayoutSnapshot} state
  * @property {AutoLayout} layout
  * @property {LayoutNode|null} parentNode
- * @property {Boolean} isTarget
- * @property {Boolean} isEntering
- * @property {Boolean} isLeaving
- * @property {Boolean} isScaling
- * @property {Boolean} hasTransform
- * @property {Array<String>} inlineStyles
- * @property {String|null} inlineTransforms
- * @property {String|null} inlineTransition
- * @property {Boolean} branchAdded
- * @property {Boolean} branchRemoved
- * @property {Boolean} branchNotRendered
- * @property {Boolean} sizeChanged
- * @property {Boolean} isInlined
- * @property {Boolean} hasVisibilitySwap
- * @property {Boolean} hasDisplayNone
- * @property {Boolean} hasVisibilityHidden
- * @property {String|null} measuredInlineTransform
- * @property {String|null} measuredInlineTransition
- * @property {String|null} measuredDisplay
- * @property {String|null} measuredVisibility
- * @property {String|null} measuredPosition
- * @property {Boolean} measuredHasDisplayNone
- * @property {Boolean} measuredHasVisibilityHidden
- * @property {Boolean} measuredIsVisible
- * @property {Boolean} measuredIsRemoved
- * @property {Boolean} measuredIsInsideRoot
- * @property {Boolean} measuredIsScalable
- * @property {Boolean} measuredFillsBox
+ * @property {boolean} isTarget
+ * @property {boolean} isEntering
+ * @property {boolean} isLeaving
+ * @property {boolean} isScaling
+ * @property {boolean} hasTransform
+ * @property {Array<string>} inlineStyles
+ * @property {string|null} inlineTransforms
+ * @property {string|null} inlineTransition
+ * @property {boolean} branchAdded
+ * @property {boolean} branchRemoved
+ * @property {boolean} branchNotRendered
+ * @property {boolean} sizeChanged
+ * @property {boolean} isInlined
+ * @property {boolean} hasVisibilitySwap
+ * @property {boolean} hasDisplayNone
+ * @property {boolean} hasVisibilityHidden
+ * @property {string|null} measuredInlineTransform
+ * @property {string|null} measuredInlineTransition
+ * @property {string|null} measuredDisplay
+ * @property {string|null} measuredVisibility
+ * @property {string|null} measuredPosition
+ * @property {boolean} measuredHasDisplayNone
+ * @property {boolean} measuredHasVisibilityHidden
+ * @property {boolean} measuredIsVisible
+ * @property {boolean} measuredIsRemoved
+ * @property {boolean} measuredIsInsideRoot
+ * @property {boolean} measuredIsScalable
+ * @property {boolean} measuredFillsBox
  * @property {LayoutNodeProperties} properties
  * @property {LayoutNode|null} _head
  * @property {LayoutNode|null} _tail
@@ -193,7 +193,7 @@ import {
 /**
  * @callback LayoutNodeIterator
  * @param {LayoutNode} node
- * @param {Number} index
+ * @param {number} index
  * @return {void}
  */
 
@@ -236,7 +236,7 @@ function createLayoutTransitionBuilder(layout) {
 /**
  * @param {DOMTarget} root
  * @param {DOMTarget} $el
- * @return {Boolean}
+ * @return {boolean}
  */
 const isElementInRoot = (root, $el) => {
   if (!root || !$el) return false;
@@ -245,7 +245,7 @@ const isElementInRoot = (root, $el) => {
 
 /**
  * @param {DOMTarget|null} $el
- * @return {String|null}
+ * @return {string|null}
  */
 const muteElementTransition = $el => {
   if (!$el) return null;
@@ -257,7 +257,7 @@ const muteElementTransition = $el => {
 
 /**
  * @param {DOMTarget|null} $el
- * @param {String|null} transition
+ * @param {string|null} transition
  */
 const restoreElementTransition = ($el, transition) => {
   if (!$el) return;
@@ -281,7 +281,7 @@ const muteNodeTransition = node => {
 }
 
 /**
- * @param {Map<DOMTarget, String|null>} store
+ * @param {Map<DOMTarget, string|null>} store
  */
 const restoreLayoutTransition = store => {
   store.forEach((value, $el) => restoreElementTransition($el, value));
@@ -392,8 +392,8 @@ const scalableTags = ['IMG', 'VIDEO', 'CANVAS'];
  * like a 1px border, would scale too, so it disqualifies the element.
  * @param {DOMTarget} $el
  * @param {CSSStyleDeclaration} style
- * @param {String} transform The computed transform, read before the measure mutes it
- * @return {Boolean}
+ * @param {string} transform The computed transform, read before the measure mutes it
+ * @return {boolean}
  */
 const isScalableElement = ($el, style, transform) =>
   scalableTags.includes($el.tagName) &&
@@ -417,7 +417,7 @@ const isScalableElement = ($el, style, transform) =>
  * @param {LayoutNode} node
  * @param {DOMTarget} $measure
  * @param {CSSStyleDeclaration} computedStyle
- * @param {Boolean} skipMeasurements
+ * @param {boolean} skipMeasurements
  * @return {LayoutNode}
  */
 const recordNodeState = (node, $measure, computedStyle, skipMeasurements) => {
@@ -681,39 +681,49 @@ const setElementSize = ($el, properties) => {
 }
 
 /**
+ * Whether two scales differ by less than 1%
+ * @param  {number} scaleX
+ * @param  {number} scaleY
+ * @return {boolean}
+ */
+const keepsRatio = (scaleX, scaleY) => {
+  const ratio = scaleX / scaleY;
+  return ratio > .99 && ratio < 1.01;
+}
+
+/**
  * Whether a scale of the new box shows the old box exactly, at every frame. Content that fills its
  * box stretches with it at any aspect ratio, like a 40 by 30 canvas that becomes 120 by 30. Other
  * content, cropped or letterboxed by object-fit, needs the same aspect ratio within 1%.
  * @param {LayoutNode} oldNode
  * @param {LayoutNode} newNode
- * @return {Boolean}
+ * @return {boolean}
  */
 const canScaleBetween = (oldNode, newNode) => {
   const { width: oldWidth, height: oldHeight } = oldNode.properties;
   const { width: newWidth, height: newHeight } = newNode.properties;
   if (!oldNode.measuredIsScalable || !newNode.measuredIsScalable || !oldWidth || !oldHeight || !newWidth || !newHeight) return false;
   if (oldNode.measuredFillsBox && newNode.measuredFillsBox) return true;
-  const ratio = (oldWidth / newWidth) / (oldHeight / newHeight);
-  return ratio > .99 && ratio < 1.01;
+  return keepsRatio(/** @type {number} */(oldWidth) / /** @type {number} */(newWidth), /** @type {number} */(oldHeight) / /** @type {number} */(newHeight));
 }
 
 /**
  * The transform of a scaling node: its own transform, then the scale that gives its new box the
  * size of the box in the given state. Both keyframes take the same list of functions, so they
  * interpolate pairwise.
- * @param {String} transform
- * @param {Number} scaleX
- * @param {Number} scaleY
- * @return {String}
+ * @param {string} transform
+ * @param {number} scaleX
+ * @param {number} scaleY
+ * @return {string}
  */
 const getScaledTransform = (transform, scaleX, scaleY) => `${transform === 'none' ? 'matrix(1, 0, 0, 1, 0, 0)' : transform} scale(${scaleX}, ${scaleY})`;
 
 /**
  * @param {LayoutNodeProperties} oldProperties
  * @param {LayoutNodeProperties} newProperties
- * @return {String}
+ * @return {string}
  */
-const getScaledStartTransform = (oldProperties, newProperties) => getScaledTransform(/** @type {String} */(oldProperties.transform), oldProperties.width / newProperties.width, oldProperties.height / newProperties.height);
+const getScaledStartTransform = (oldProperties, newProperties) => getScaledTransform(/** @type {string} */(oldProperties.transform), oldProperties.width / newProperties.width, oldProperties.height / newProperties.height);
 
 /**
  * The translate that puts the new box of a scaling node, with its start transform, exactly over
@@ -721,10 +731,10 @@ const getScaledStartTransform = (oldProperties, newProperties) => getScaledTrans
  * so the position moves by the difference between the two origins.
  * @param {LayoutNodeProperties} oldProperties
  * @param {LayoutNodeProperties} newProperties
- * @return {String}
+ * @return {string}
  */
 const getScaledStartTranslate = (oldProperties, newProperties) => {
-  const { a, b, c, d } = new DOMMatrix(/** @type {String} */(oldProperties.transform));
+  const { a, b, c, d } = new DOMMatrix(/** @type {string} */(oldProperties.transform));
   // The new origin scaled to the old size, measured from the old origin
   const scaledOriginX = oldProperties.width / newProperties.width * newProperties.originX - oldProperties.originX;
   const scaledOriginY = oldProperties.height / newProperties.height * newProperties.originY - oldProperties.originY;
@@ -744,11 +754,11 @@ class LayoutSnapshot {
     this.rootNode = null;
     /** @type {Set<LayoutNode>} */
     this.rootNodes = new Set();
-    /** @type {Map<String, LayoutNode>} */
+    /** @type {Map<string, LayoutNode>} */
     this.nodes = new Map();
-    /** @type {Number} */
+    /** @type {number} */
     this.scrollX = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this.scrollY = 0;
   }
 
@@ -778,13 +788,13 @@ class LayoutSnapshot {
 
   /**
    * @param {DOMTarget} $el
-   * @param {String} prop
-   * @return {Number|String}
+   * @param {string} prop
+   * @return {number|string}
    */
   getComputedValue($el, prop) {
     const node = this.getNode($el);
     if (!node) return;
-    return /** @type {Number|String} */(node.properties[prop]);
+    return /** @type {number|string} */(node.properties[prop]);
   }
 
   /**
@@ -970,7 +980,7 @@ class LayoutSnapshot {
 
     // Mute transition and transforms of root ancestors before recording the state
 
-    /** @type {Array<DOMTarget|String|null>} */
+    /** @type {Array<DOMTarget|string|null>} */
     const rootAncestorTransformStore = [];
     let $ancestor = root.parentElement;
     while ($ancestor && $ancestor.nodeType === 1) {
@@ -1057,8 +1067,8 @@ class LayoutSnapshot {
 
     for (let i = 0, l = rootAncestorTransformStore.length; i < l; i += 3) {
       const $el = /** @type {DOMTarget} */(rootAncestorTransformStore[i]);
-      const inlineTransform = /** @type {String} */(rootAncestorTransformStore[i + 1]);
-      const inlineTransition = /** @type {String|null} */(rootAncestorTransformStore[i + 2]);
+      const inlineTransform = /** @type {string} */(rootAncestorTransformStore[i + 1]);
+      const inlineTransition = /** @type {string|null} */(rootAncestorTransformStore[i + 2]);
       if (inlineTransform && inlineTransform !== '') {
         $el.style.transform = inlineTransform;
       } else {
@@ -1088,10 +1098,10 @@ function splitPropertiesFromParams(params) {
       if (isEase) {
         parameters[name] = /** @type {EasingParam} */(value);
       } else {
-        parameters[name] = /** @type {Number|FunctionValue} */(value);
+        parameters[name] = /** @type {number|FunctionValue} */(value);
       }
     } else {
-      properties[name] = /** @type {Number|String} */(value);
+      properties[name] = /** @type {number|string} */(value);
     }
   }
   return [properties, parameters];
@@ -1108,9 +1118,9 @@ export class AutoLayout {
     const enterFromSplitParams = splitPropertiesFromParams(params.enterFrom);
     const leaveToSplitParams = splitPropertiesFromParams(params.leaveTo);
     const transitionProperties = params.properties;
-    /** @type {Number|FunctionValue} */
+    /** @type {number|FunctionValue} */
     params.duration = setValue(params.duration, fromMs(350));
-    /** @type {Number|FunctionValue} */
+    /** @type {number|FunctionValue} */
     params.delay = setValue(params.delay, 0);
     /** @type {EasingParam|FunctionValue} */
     params.ease = setValue(params.ease, 'inOut(3.5)');
@@ -1118,11 +1128,11 @@ export class AutoLayout {
     this.params = params;
     /** @type {DOMTarget} */
     this.root = /** @type {DOMTarget} */(registerTargets(root)[0]);
-    /** @type {Number|String} */
+    /** @type {number|string} */
     this.id = params.id || layoutId++;
     /** @type {LayoutChildrenParam} */
     this.children = params.children || '*';
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.absoluteCoords = false;
     /** @type {LayoutStateParams} */
     this.swapAtParams = mergeObjects(params.swapAt || { opacity: 0 }, { ease: 'inOut(1.75)' });
@@ -1130,7 +1140,7 @@ export class AutoLayout {
     this.enterFromParams = params.enterFrom || { opacity: 0 };
     /** @type {LayoutStateParams} */
     this.leaveToParams = params.leaveTo || { opacity: 0 };
-    /** @type {Set<String>} */
+    /** @type {Set<string>} */
     this.properties = new Set([
       'opacity',
       'fontSize',
@@ -1145,7 +1155,7 @@ export class AutoLayout {
     if (enterFromSplitParams[0]) for (let name in enterFromSplitParams[0]) this.properties.add(name);
     if (leaveToSplitParams[0]) for (let name in leaveToSplitParams[0]) this.properties.add(name);
     if (transitionProperties) for (let i = 0, l = transitionProperties.length; i < l; i++) this.properties.add(transitionProperties[i]);
-    /** @type {Set<String>} */
+    /** @type {Set<string>} */
     this.recordedProperties = new Set([
       'display',
       'visibility',
@@ -1165,7 +1175,7 @@ export class AutoLayout {
     this.properties.forEach(prop => this.recordedProperties.add(prop));
     /** @type {WeakSet<DOMTarget>} */
     this.pendingRemoval = new WeakSet();
-    /** @type {Map<DOMTarget, String|null>} */
+    /** @type {Map<DOMTarget, string|null>} */
     this.transitionMuteStore = new Map();
     /** @type {LayoutSnapshot} */
     this.oldState = new LayoutSnapshot(this);
@@ -1757,7 +1767,7 @@ export class AutoLayout {
           const newValue = newState.getComputedValue($el, 'transform');
           const oldValue = oldState.getComputedValue($el, 'transform');
           const node = newState.getNode($el);
-          if (node.isScaling) return [getScaledStartTransform(oldState.getNode($el).properties, node.properties), getScaledTransform(/** @type {String} */(newValue), 1, 1)];
+          if (node.isScaling) return [getScaledStartTransform(oldState.getNode($el).properties, node.properties), getScaledTransform(/** @type {string} */(newValue), 1, 1)];
           if (!animatedSwap.includes($el)) return [oldValue, newValue];
           return [oldValue, getFunctionValue(swapAtProps.transform, $el, node.index, node.targets, null), newValue]
         },

@@ -25,18 +25,18 @@ import {
 
 /**
  * @typedef {Object} ScrambleTextTween
- * @property {Number} from
- * @property {Number} to
- * @property {Number} duration
- * @property {Number} [delay]
- * @property {String} ease
- * @property {(v: Number) => String} modifier
+ * @property {number} from
+ * @property {number} to
+ * @property {number} duration
+ * @property {number} [delay]
+ * @property {string} ease
+ * @property {(v: number) => string} modifier
  */
 
 /**
  * '-' is the range operator; place it at the start or end of the string to use it as a literal (e.g. '-abc' or 'abc-')
- * @param {String} str
- * @return {String}
+ * @param {string} str
+ * @return {string}
  */
 const expandCharRanges = (str) => {
   let result = '';
@@ -52,6 +52,20 @@ const expandCharRanges = (str) => {
   }
   return result;
 }
+
+/**
+ * @param  {number} seed
+ * @return {boolean}
+ */
+const usesSeed = seed => !!seed;
+
+/**
+ * The part of the animation between the starts of two characters
+ * @param  {number} settleRatio
+ * @param  {number} length
+ * @return {number}
+ */
+const characterSpacing = (settleRatio, length) => (1 - settleRatio) / length;
 
 const charSets = {
   lowercase: 'a-z',
@@ -87,6 +101,7 @@ export const scrambleText = (params = {}) => {
                     : '';
   const cursorLen = cursorChars.length;
   const seed = params.seed || 0;
+  const isSeeded = usesSeed(seed);
   const override = params.override !== undefined ? params.override : true;
   const revealRate = params.revealRate || 60;
   const interval = 1000 / revealRate;
@@ -104,7 +119,7 @@ export const scrambleText = (params = {}) => {
     const duration = toMs(typeof durationParam === 'function' ? durationParam(target, index, targets) : durationParam);
     const revealDelay = toMs(typeof revealDelayParam === 'function' ? revealDelayParam(target, index, targets) : (revealDelayParam || 0));
     const delay = typeof delayParam === 'function' ? delayParam(target, index, targets) : delayParam;
-    const rng = seed ? createSeededRandom(seed) : createSeededRandom();
+    const rng = isSeeded ? createSeededRandom(seed) : createSeededRandom();
     if (!originalTexts.has(target)) originalTexts.set(target, target.textContent);
     const startingText = prevTween ? prevTween._value : target.textContent;
     const targetText = text !== undefined
@@ -115,7 +130,7 @@ export const scrambleText = (params = {}) => {
     const startLength = startingText === ' ' ? 0 : startingText.length;
     const endLength = settledText.length;
     const overrideChars = override === true ? characters
-                        : typeof override === 'string' && override.length > 0 ? expandCharRanges(charSets[/** @type {String} */(override)] || /** @type {String} */(override))
+                        : typeof override === 'string' && override.length > 0 ? expandCharRanges(charSets[/** @type {string} */(override)] || /** @type {string} */(override))
                         : null;
     const totalOverrideChars = overrideChars ? overrideChars.length - 1 : 0;
     // Space override uses &nbsp; so the browser doesn't collapse consecutive spaces in innerHTML
@@ -153,7 +168,7 @@ export const scrambleText = (params = {}) => {
     // settleRatio is the fraction of the animation each character spends in the active scrambling zone
     const settleRatio = round(settleDuration / animDuration, 12);
     // settleSpacing is the time gap between consecutive characters entering the active zone
-    const settleSpacing = round((1 - settleRatio) / animLength, 12);
+    const settleSpacing = round(characterSpacing(settleRatio, animLength), 12);
     const cursorZone = cursorLen * settleSpacing;
     // stepRatio controls how often scramble characters refresh (based on settleRate)
     const stepRatio = round(1000 / (settleRate * computedDuration), 12);
@@ -193,7 +208,7 @@ export const scrambleText = (params = {}) => {
     const overrideCache = overrideChars ? (overrideChars === characters ? charCache : new Array(animLength)) : null;
     if (overrideCache && overrideCache !== charCache) {
       for (let c = 0; c < animLength; c++) {
-        overrideCache[c] = overrideChar || /** @type {String} */(overrideChars)[rng(0, overrideChars.length - 1)];
+        overrideCache[c] = overrideChar || /** @type {string} */(overrideChars)[rng(0, overrideChars.length - 1)];
       }
     }
     // Build the initial display text based on override mode
@@ -204,7 +219,7 @@ export const scrambleText = (params = {}) => {
       } else if (overrideChars) {
         fillStartText = '';
         for (let c = 0; c < startLength; c++) {
-          fillStartText += startingText[c] === ' ' ? ' ' : /** @type {Array<String>} */(overrideCache)[c];
+          fillStartText += startingText[c] === ' ' ? ' ' : /** @type {Array<string>} */(overrideCache)[c];
         }
       }
     }
@@ -252,8 +267,8 @@ export const scrambleText = (params = {}) => {
                 if (startingText[c] === ' ') {
                   scrambled += ' ';
                 } else {
-                  if (refreshChars) /** @type {Array<String>} */(overrideCache)[c] = overrideChar || /** @type {String} */(overrideChars)[rng(0, totalOverrideChars)];
-                  scrambled += /** @type {Array<String>} */(overrideCache)[c];
+                  if (refreshChars) /** @type {Array<string>} */(overrideCache)[c] = overrideChar || /** @type {string} */(overrideChars)[rng(0, totalOverrideChars)];
+                  scrambled += /** @type {Array<string>} */(overrideCache)[c];
                 }
               } else {
                 // Default (override: false): show the original starting text

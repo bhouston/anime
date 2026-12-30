@@ -1,6 +1,5 @@
 import {
   transformsSymbol,
-  emptyString,
 } from './consts.js';
 
 import {
@@ -17,9 +16,9 @@ import {
 
 /**
  * @param  {DOMTarget} target
- * @param  {String} propName
+ * @param  {string} propName
  * @param  {InlineValueStore} [inlineValueStore]
- * @return {String}
+ * @return {string}
  */
 export const parseInlineTransforms = (target, propName, inlineValueStore) => {
   const inlineTransforms = target.style.transform;
@@ -81,12 +80,12 @@ export const parseInlineTransforms = (target, propName, inlineValueStore) => {
  * When adjacent axis properties are all present, emits a shorter shorthand (translateX + translateY -> translate(x, y))
  * Properties without a grouping partner (e.g. translateY alone, scaleZ alone) emit individually.
  *
- * @param {Record<String, String>} props
- * @return {String}
+ * @param {{ perspective?: string, translateX?: string, translateY?: string, translateZ?: string, rotate?: string, rotateX?: string, rotateY?: string, rotateZ?: string, rotate3d?: string, scale?: string, scaleX?: string, scaleY?: string, scaleZ?: string, skew?: string, skewX?: string, skewY?: string, matrix?: string, matrix3d?: string }} props
+ * @return {string}
  */
 export const buildTransformString = (props) => {
   // Read each transform by name, a keyed loop over validTransforms cost 19 to 26 percent on CSS transform updates.
-  let str = emptyString;
+  let str = '';
   if (props.perspective !== undefined) str += `perspective(${props.perspective}) `;
   // Group translateX with adjacent translateY / translateZ
   const x = props.translateX;

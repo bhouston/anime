@@ -7,6 +7,14 @@ import {
 } from './helpers.js';
 
 /**
+ * The position of a point along a path, from 0 at the first point to 1 at the last one
+ * @param  {number} index
+ * @param  {number} count
+ * @return {number}
+ */
+const pointPosition = (index, count) => index / (count - 1);
+
+/**
  * @import {
  *   TargetsParam,
  *   FunctionValue
@@ -15,7 +23,7 @@ import {
 
 /**
  * @param  {TargetsParam} path2
- * @param  {Number} [precision]
+ * @param  {number} [precision]
  * @return {FunctionValue}
  */
 export const morphTo = (path2, precision = .33) => ($path1, index, total, prevTween) => {
@@ -46,7 +54,7 @@ export const morphTo = (path2, precision = .33) => ($path1, index, total, prevTw
     const length2 = $path2.getTotalLength();
     const maxPoints = Math.max(Math.ceil(length1 * precision), Math.ceil(length2 * precision));
     for (let i = 0; i < maxPoints; i++) {
-      const t = i / (maxPoints - 1);
+      const t = pointPosition(i, maxPoints);
       const pointOnPath1 = /** @type {SVGGeometryElement} */($path1).getPointAtLength(length1 * t);
       const pointOnPath2 = $path2.getPointAtLength(length2 * t);
       const prefix = isPath ? (i === 0 ? 'M' : 'L') : '';

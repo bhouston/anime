@@ -11,7 +11,6 @@ import {
   round,
   abs,
   floor,
-  sqrt,
   isStr,
   isFnc,
   fromMs,
@@ -59,37 +58,62 @@ import {
 */
 
 /**
+ * The distance of a grid cell from the start cell, signed along an axis
+ * @param  {number} distanceX
+ * @param  {number} distanceY
+ * @param  {number} distanceZ
+ * @param  {boolean} is3D
+ * @param  {string} [axis]
+ * @return {number}
+ */
+const gridDistance = (distanceX, distanceY, distanceZ, is3D, axis) => {
+  if (axis === 'x') return -distanceX;
+  if (axis === 'y') return -distanceY;
+  if (axis === 'z') return -distanceZ;
+  return Math.sqrt(distanceX * distanceX + distanceY * distanceY + (is3D ? distanceZ * distanceZ : 0));
+}
+
+/**
+ * The step that spreads a range over the distances of the targets
+ * @param  {number} start
+ * @param  {number} end
+ * @param  {number} longest
+ * @return {number}
+ */
+const rangeSpacing = (start, end, longest) => (end - start) / longest;
+
+/**
  * @overload
- * @param {Number} val
+ * @param {number} val
  * @param {StaggerParams} [params]
- * @return {StaggerFunction<Number>}
+ * @return {StaggerFunction<number>}
  */
 
 /**
  * @overload
- * @param {String} val
+ * @param {string} val
  * @param {StaggerParams} [params]
- * @return {StaggerFunction<String>}
+ * @return {StaggerFunction<string>}
  */
 
 /**
  * @overload
- * @param {[Number, Number]} val
+ * @param {[number, number]} val
  * @param {StaggerParams} [params]
- * @return {StaggerFunction<Number>}
+ * @return {StaggerFunction<number>}
  */
 
 /**
  * @overload
- * @param {[String, String]} val
+ * @param {[string, string]} val
  * @param {StaggerParams} [params]
- * @return {StaggerFunction<String>}
+ * @return {StaggerFunction<string>}
  */
 
 /**
- * @param {Number|String|[Number, Number]|[String, String]} val The staggered value or range
+ * @param {number|string|[number, number]|[string, string]} val The staggered value or range
  * @param {StaggerParams} [params] The stagger parameters
- * @return {StaggerFunction<Number|String>}
+ * @return {StaggerFunction<number|string>}
  */
 const staggerFactory = (val, params = {}) => {
   let values = [];
@@ -120,12 +144,12 @@ const staggerFactory = (val, params = {}) => {
   const start = params.start || 0;
   const seed = params.seed;
   const hasSeed = !isUnd(seed) && seed !== false;
-  const rng = hasSeed ? createSeededRandom(seed === true ? 0 : /** @type {Number} */(seed)) : random;
+  const rng = hasSeed ? createSeededRandom(seed === true ? 0 : /** @type {number} */(seed)) : random;
   const jitter = params.jitter;
   const hasJitter = !isUnd(jitter);
   const jitterIsArr = isArr(jitter);
-  const jitterStart = jitterIsArr ? /** @type {[Number,Number]} */(jitter)[0] : /** @type {Number} */(jitter) || 0;
-  const jitterEnd = jitterIsArr ? /** @type {[Number,Number]} */(jitter)[1] : /** @type {Number} */(jitter) || 0;
+  const jitterStart = jitterIsArr ? /** @type {[number,number]} */(jitter)[0] : /** @type {number} */(jitter) || 0;
+  const jitterEnd = jitterIsArr ? /** @type {[number,number]} */(jitter)[1] : /** @type {number} */(jitter) || 0;
   let fromIndex = fromFirst ? 0 : isNum(from) ? from : 0;
   return (target, i, t, _, tl) => {
     const [ registeredTarget ] = registerTargets(target);
@@ -211,11 +235,7 @@ const staggerFactory = (val, params = {}) => {
             const distanceX = fX - pxArr[index];
             const distanceY = fY - pyArr[index];
             const distanceZ = fZ - pzArr[index];
-            let value = sqrt(distanceX * distanceX + distanceY * distanceY + (has3D ? distanceZ * distanceZ : 0));
-            if (axis === 'x') value = -distanceX;
-            if (axis === 'y') value = -distanceY;
-            if (axis === 'z') value = -distanceZ;
-            values.push(value);
+            values.push(gridDistance(distanceX, distanceY, distanceZ, has3D, axis));
           }
           let minDist = Infinity;
           for (let index = 0; index < total; index++) {
@@ -259,11 +279,7 @@ const staggerFactory = (val, params = {}) => {
             const distanceX = fromX - toX;
             const distanceY = fromY - toY;
             const distanceZ = fromZ - toZ;
-            let value = sqrt(distanceX * distanceX + distanceY * distanceY + (is3D ? distanceZ * distanceZ : 0));
-            if (axis === 'x') value = -distanceX;
-            if (axis === 'y') value = -distanceY;
-            if (axis === 'z') value = -distanceZ;
-            values.push(value);
+            values.push(gridDistance(distanceX, distanceY, distanceZ, is3D, axis));
           }
         }
       }
@@ -283,27 +299,27 @@ const staggerFactory = (val, params = {}) => {
       }
       if (fromRandom) values = shuffle(values, rng);
     }
-    const spacing = isRange ? (val2 - val1) / maxValue : val1;
+    const spacing = isRange ? rangeSpacing(val1, val2, maxValue) : val1;
     if (isUnd(cachedOffset)) {
       // Add the timeline position after the rounding, so a stagger after the end of a timeline starts at that end.
       const fromTimeline = tl && !isNum(params.start);
       timelineOffset = fromTimeline ? parseTimelinePosition(tl, params.start) : 0;
-      cachedOffset = fromTimeline ? 0 : /** @type {Number} */(start);
+      cachedOffset = fromTimeline ? 0 : /** @type {number} */(start);
       // A range adds its first value to the start, a missing start included.
       if (isRange) cachedOffset += val1;
     }
-    /** @type {String|Number} */
+    /** @type {string|number} */
     let output = cachedOffset + ((spacing * round(values[staggerIndex], 2)) || 0);
     if (hasJitter) {
       const progress = maxValue ? values[staggerIndex] / maxValue : 0;
       const jitterMagnitude = jitterStart + (jitterEnd - jitterStart) * progress;
-      output = /** @type {Number} */(output) + jitterSamples[staggerIndex] * jitterMagnitude;
+      output = /** @type {number} */(output) + jitterSamples[staggerIndex] * jitterMagnitude;
     }
     // Round to 7 decimals, so .02 plus 2 times .05 gives .12 and not 0.12000000000000001.
-    output = round(/** @type {Number} */(output), 7);
+    output = round(/** @type {number} */(output), 7);
     // Add in ms, so .02 s plus .1 s gives 120 ms like 20 ms plus 100 ms.
     if (timelineOffset) output = fromMs(timelineOffset + toMs(output));
-    if (params.modifier) output = params.modifier(/** @type {Number} */(output));
+    if (params.modifier) output = params.modifier(/** @type {number} */(output));
     if (unitMatch) output = `${output}${unitMatch[2]}`;
     return output;
   }

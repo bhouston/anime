@@ -4,7 +4,6 @@ import {
   compositionTypes,
   tickModes,
   noop,
-  maxValue,
 } from '../core/consts.js';
 
 import {
@@ -20,7 +19,6 @@ import {
   fromMs,
   isFnc,
   clamp,
-  floor,
   getCompletionThen,
   min,
 } from '../core/helpers.js';
@@ -72,14 +70,17 @@ import {
  * } from '../timeline/timeline.js'
 */
 
+// VerifyScript checks a function together with its own file only, so this value repeats the one in consts.js.
+const maxValue = 1e12;
+
 /**
  * @param  {Timer} timer
- * @param  {Boolean} softReset
- * @param  {Boolean} [isPastEnd] A child of a timeline that starts reversed starts past its end
+ * @param  {boolean} softReset
+ * @param  {boolean} [isPastEnd] A child of a timeline that starts reversed starts past its end
  */
 export const resetTimerProperties = (timer, softReset, isPastEnd = false) => {
   // Hold the clock at the end at most, the internal render wrote no value, so the next render writes the end values.
-  if (softReset) timer._currentTime = min(timer._currentTime, timer._duration);
+  if (softReset) timer._currentTime = Math.min(timer._currentTime, timer._duration);
   if (isPastEnd) timer._currentTime = timer._duration;
   timer.paused = true;
   timer.began = timer.completed = isPastEnd;
@@ -116,9 +117,9 @@ const reviveTimer = timer => {
 /**
  * @template {Timer} T
  * @param  {T} timer
- * @param  {Number} time
- * @param  {Boolean|Number} muteCallbacks
- * @param  {Boolean|Number} internalRender
+ * @param  {number} time
+ * @param  {boolean|number} muteCallbacks
+ * @param  {boolean|number} internalRender
  * @return {T}
  */
 const seekTimer = (timer, time, muteCallbacks, internalRender) => {
@@ -139,8 +140,8 @@ const seekTimer = (timer, time, muteCallbacks, internalRender) => {
 /**
  * Stretches the timer to a duration in ms, a timeline scales the position of its children itself.
  * @param  {Timer} timer
- * @param  {Number} duration
- * @return {Number|undefined} The time scale when the duration changed
+ * @param  {number} duration
+ * @return {number|undefined} The time scale when the duration changed
  */
 export const stretchTimer = (timer, duration) => {
   const currentDuration = timer._duration;
@@ -164,6 +165,40 @@ export const stretchTimer = (timer, duration) => {
 
 let timerId = 0;
 
+/**
+ * The number of iterations of a loop parameter, true and a negative number loop forever
+ * @param  {number|boolean} loop
+ * @return {number}
+ */
+const countIterations = loop => {
+  if (typeof loop === 'boolean') return loop ? Infinity : 1;
+  return loop === Infinity || loop < 0 ? Infinity : loop + 1;
+}
+
+/**
+ * @param  {number} time
+ * @param  {number} duration
+ * @return {number}
+ */
+const progressAt = (time, duration) => {
+  const progress = Math.round(time / duration * 1e10) / 1e10;
+  return progress < 0 ? 0 : progress > 1 ? 1 : progress;
+}
+
+/**
+ * The direction after a turn, an even number of alternate iterations ends in the direction it started in
+ * @param  {boolean} reversed
+ * @param  {boolean} alternate
+ * @param  {number} count
+ * @param  {number} duration
+ * @return {boolean}
+ */
+const turnsTo = (reversed, alternate, count, duration) => {
+  // Calculate the maximum iterations possible given the iteration duration
+  const iterations = count === Infinity ? Math.floor(maxValue / duration) : count;
+  return alternate && Number.isInteger(iterations / 2) ? reversed : !reversed;
+}
+
 /** @param {Timer} prev @param {Timer} child */
 const sortByPriority = (prev, child) => prev._priority > child._priority;
 
@@ -173,8 +208,8 @@ const sortByPriority = (prev, child) => prev._priority > child._priority;
 export class Timer extends Clock {
   /**
    * @param {TimerParams} [parameters]
-   * @param {Timeline} [parent]
-   * @param {Number} [parentPosition]
+   * @param {Timeline|null} [parent]
+   * @param {number} [parentPosition]
    */
   constructor(parameters = {}, parent = null, parentPosition = 0) {
 
@@ -210,14 +245,11 @@ export class Timer extends Clock {
 
     const timerInitTime = parent ? 0 : engine._lastTickTime;
     const timerDefaults = parent ? parent.defaults : globals.defaults;
-    const timerDelay = toMs(/** @type {Number} */(isFnc(delay) || isUnd(delay) ? timerDefaults.delay : +delay));
+    const timerDelay = toMs(/** @type {number} */(isFnc(delay) || isUnd(delay) ? timerDefaults.delay : +delay));
     const timerDuration = isFnc(duration) || isUnd(duration) ? Infinity : toMs(+duration);
     const timerLoop = setValue(loop, timerDefaults.loop);
     const timerLoopDelay = toMs(setValue(loopDelay, timerDefaults.loopDelay));
-    let timerIterationCount = timerLoop === true ||
-                              timerLoop === Infinity ||
-                              /** @type {Number} */(timerLoop) < 0 ? Infinity :
-                              /** @type {Number} */(timerLoop) + 1;
+    let timerIterationCount = countIterations(/** @type {number|boolean} */(timerLoop));
 
     // Make sure to tick the engine once if not currently running to get up to date engine._lastTickTime
     // to avoid big gaps with the following _offset calculation
@@ -225,21 +257,21 @@ export class Timer extends Clock {
     if (!parent && engine.useDefaultMainLoop && !engine.reqId) engine.requestTick(now());
 
     // Timer's parameters
-    /** @type {String|Number} */
+    /** @type {string|number} */
     this.id = !isUnd(id) ? id : timerId;
     /** @type {Timeline} */
     this.parent = parent;
     // Total duration of the timer
     this._duration = getTotalDuration(timerDuration, timerLoopDelay, timerIterationCount);
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.backwards = false;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.paused = true;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.muted = !!(parent && parent.muted) || !!setValue(muted, timerDefaults.muted);
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.began = false;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.completed = false;
     /** @type {Callback<this>} */
     this.onBegin = onBegin || timerDefaults.onBegin;
@@ -255,35 +287,35 @@ export class Timer extends Clock {
     this.onComplete = onComplete || timerDefaults.onComplete;
     // Swap the callbacks for noop once so render and pause never test a mute flag.
     if (this.muted) this.onBegin = this.onBeforeUpdate = this.onUpdate = this.onLoop = this.onPause = this.onComplete = noop;
-    /** @type {Number} */
+    /** @type {number} */
     this._iterationDuration = timerDuration; // Duration of one loop
-    /** @type {Number} */
+    /** @type {number} */
     this.iterationCount = timerIterationCount; // Number of loops
-    /** @type {Boolean|ScrollObserver} */
+    /** @type {boolean|ScrollObserver} */
     this._autoplay = parent ? false : setValue(autoplay, timerDefaults.autoplay);
-    /** @type {Number} */
+    /** @type {number} */
     this._offset = parent ? parentPosition : engine._lastTickTime - engine._startTime;
-    /** @type {Number} */
+    /** @type {number} */
     this._delay = timerDelay;
-    /** @type {Number} */
+    /** @type {number} */
     this._loopDelay = timerLoopDelay;
     // Start _iterationTime as a double like _currentTime, a timer then keeps its class at its first decimal time.
-    /** @type {Number} */
+    /** @type {number} */
     this._iterationTime = -0;
     this._iterationTime = 0;
-    /** @type {Number} */
+    /** @type {number} */
     this._currentIteration = 0; // Current loop index
     /** @type {Function} */
     this._resolve = noop; // Used by .then()
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this._running = false;
-    /** @type {Number} */
+    /** @type {number} */
     this._reversed = +setValue(reversed, timerDefaults.reversed);
-    /** @type {Number} */
+    /** @type {number} */
     this._reverse = this._reversed;
-    /** @type {Number} */
+    /** @type {number} */
     this._cancelled = 0;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this._alternate = setValue(alternate, timerDefaults.alternate);
     /** @type {Renderable} */
     this._prev = null;
@@ -291,18 +323,21 @@ export class Timer extends Clock {
     this._next = null;
 
     // Clock's parameters
-    /** @type {Number} */
+    /** @type {number} */
     this._lastTickTime = timerInitTime;
-    /** @type {Number} */
+    /** @type {number} */
     this._startTime = timerInitTime;
-    /** @type {Number} */
+    /** @type {number} */
     this._fps = setValue(frameRate, timerDefaults.frameRate);
-    /** @type {Number} */
+    /** @type {number} */
     this._speed = setValue(playbackRate, timerDefaults.playbackRate);
-    /** @type {Number} */
+    /** @type {number} */
     this._priority = +setValue(priority, 1);
   }
 
+  /**
+   * @returns {boolean}
+   */
   get cancelled() {
     return !!this._cancelled;
   }
@@ -336,7 +371,7 @@ export class Timer extends Clock {
   }
 
   get progress() {
-    return clamp(round(this._currentTime / this._duration, 10), 0, 1);
+    return progressAt(this._currentTime, this._duration);
   }
 
   set progress(progress) {
@@ -344,13 +379,16 @@ export class Timer extends Clock {
   }
 
   get iterationProgress() {
-    return clamp(round(this._iterationTime / this._iterationDuration, 10), 0, 1) || 0;
+    return progressAt(this._iterationTime, this._iterationDuration) || 0;
   }
 
   set iterationProgress(progress) {
     this.iterationCurrentTime = this.iterationDuration * progress;
   }
 
+  /**
+   * @returns {number}
+   */
   get currentIteration() {
     return this._currentIteration;
   }
@@ -359,6 +397,9 @@ export class Timer extends Clock {
     this.currentTime = fromMs((this._iterationDuration + this._loopDelay) * clamp(+iterationCount, 0, this.iterationCount - 1));
   }
 
+  /**
+   * @returns {boolean}
+   */
   get reversed() {
     return !!this._reversed;
   }
@@ -379,7 +420,7 @@ export class Timer extends Clock {
   }
 
   /**
-   * @param  {Boolean} [softReset]
+   * @param  {boolean} [softReset]
    * @return {this}
    */
   reset(softReset = false) {
@@ -395,7 +436,7 @@ export class Timer extends Clock {
   }
 
   /**
-   * @param  {Boolean} internalRender
+   * @param  {boolean} internalRender
    * @return {this}
    */
   init(internalRender = false) {
@@ -466,9 +507,9 @@ export class Timer extends Clock {
   }
 
   /**
-   * @param  {Number} time
-   * @param  {Boolean|Number} [muteCallbacks]
-   * @param  {Boolean|Number} [internalRender]
+   * @param  {number} time
+   * @param  {boolean|number} [muteCallbacks]
+   * @param  {boolean|number} [internalRender]
    * @return {this}
    */
   seek(time, muteCallbacks = 0, internalRender = 0) {
@@ -482,9 +523,7 @@ export class Timer extends Clock {
     const duration = this._iterationDuration;
     const timeScale = 1 / (this._speed * engine._speed);
     const lastRenderTime = this._startTime + this._currentTime * timeScale;
-    // Calculate the maximum iterations possible given the iteration duration
-    const iterations = count === Infinity ? floor(maxValue / duration) : count;
-    this._reversed = +(this._alternate && !(iterations % 2) ? reversed : !reversed);
+    this._reversed = +turnsTo(!!reversed, this._alternate, count, duration);
     if (count === Infinity) {
       // Handle infinite loops to loop on themself
       this.iterationProgress = this._reversed ? 1 - this.iterationProgress : this.iterationProgress;
@@ -527,7 +566,7 @@ export class Timer extends Clock {
   }
 
   /**
-   * @param  {Number} newDuration
+   * @param  {number} newDuration
    * @return {this}
    */
   stretch(newDuration) {
@@ -538,7 +577,7 @@ export class Timer extends Clock {
 
  /**
    * Cancels the timer by seeking it back to 0 and reverting the attached scroller if necessary
-   * @param {Boolean} [render] Pass false to skip the seek to 0 and leave the clock where it is
+   * @param {boolean} [render] Pass false to skip the seek to 0 and leave the clock where it is
    * @return {this}
    */
   revert(render = true) {
@@ -550,7 +589,7 @@ export class Timer extends Clock {
 
  /**
    * Immediately completes the timer, cancels it and triggers the onComplete callback
-   * @param  {Boolean|Number} [muteCallbacks]
+   * @param  {boolean|number} [muteCallbacks]
    * @return {this}
    */
   complete(muteCallbacks = 0) {

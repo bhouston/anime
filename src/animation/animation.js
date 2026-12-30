@@ -127,8 +127,8 @@ let JSAnimationId = 0;
 /**
  * Reads the number of a boolean tween back as a boolean. The value flips at half of the tween,
  * like a discrete CSS value.
- * @param {Number} value
- * @return {Boolean}
+ * @param {number} value
+ * @return {boolean}
  */
 const toBoolean = value => value >= .5;
 
@@ -136,10 +136,10 @@ const toBoolean = value => value >= .5;
  * Divides the duration of an animation between its keyframes
  * The last keyframe takes the rest, so the parts rounded to 7 decimals add up to the duration.
  *
- * @param {Number} duration
- * @param {Number} index
- * @param {Number} length
- * @return {Number}
+ * @param {number} duration
+ * @param {number} index
+ * @param {number} length
+ * @return {number}
  */
 const getKeyframeDuration = (duration, index, length) => {
   const part = duration / length;
@@ -183,7 +183,7 @@ const generateKeyframes = (keyframes, parameters) => {
     }
 
   } else {
-    const totalDuration = /** @type {Number} */(setValue(parameters.duration, globals.defaults.duration));
+    const totalDuration = /** @type {number} */(setValue(parameters.duration, globals.defaults.duration));
     const keys = Object.keys(keyframes)
     .map(key => { return {o: parseFloat(key) / 100, p: keyframes[key]} })
     .sort((a, b) => a.o - b.o);
@@ -242,7 +242,7 @@ const generateKeyframes = (keyframes, parameters) => {
 /**
  * Ends each tween that ends with its iteration on the iteration duration, then sets _hasSharedProgress and _hasSimpleTweens from the tween list.
  * @param {JSAnimation} animation
- * @param {Number} iterationDuration
+ * @param {number} iterationDuration
  */
 const initTweens = (animation, iterationDuration) => {
   const head = animation._head;
@@ -280,8 +280,8 @@ const initTweens = (animation, iterationDuration) => {
 /**
  * Stretches an animation, or a timer of a timeline, to a duration in ms and scales its tweens.
  * @param  {JSAnimation|Timer} animation
- * @param  {Number} duration
- * @return {Number|undefined} The time scale when the duration changed
+ * @param  {number} duration
+ * @return {number|undefined} The time scale when the duration changed
  */
 export const stretchAnimation = (animation, duration) => {
   const timeScale = stretchTimer(animation, duration);
@@ -352,9 +352,9 @@ export class JSAnimation extends Timer {
    * @param {TargetsParam} targets
    * @param {AnimationParams} parameters
    * @param {Timeline} [parent]
-   * @param {Number} [parentPosition]
-   * @param {Boolean} [fastSet=false]
-   * @param {Number} [index=0]
+   * @param {number} [parentPosition]
+   * @param {boolean} [fastSet=false]
+   * @param {number} [index=0]
    * @param {TargetsArray} [allTargets]
    */
   constructor(
@@ -374,9 +374,9 @@ export class JSAnimation extends Timer {
     /** @type {Tween} */
     this._tail;
     // Define both flags before the loop, composition clears them while the tweens are created.
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this._hasSharedProgress = false;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this._hasSimpleTweens = false;
 
     ++JSAnimationId;
@@ -461,7 +461,7 @@ export class JSAnimation extends Timer {
             if (arrayLength > 2 && isNotObjectValue) {
               // Read propValue before resolving frames so its getters keep their original order.
               keyframes = [];
-              /** @type {Array.<Number>} */(propValue).forEach((v, i) => {
+              /** @type {Array.<number>} */(propValue).forEach((v, i) => {
                 if (!i) {
                   firstFromValue = v;
                 } else if (i === 1) {
@@ -550,9 +550,9 @@ export class JSAnimation extends Timer {
             // Decompose values
             /** @type {valueTypes} */
             let fromType, toType;
-            /** @type {Number} */
+            /** @type {number} */
             let fromNumber, toNumber;
-            /** @type {String} */
+            /** @type {string} */
             let fromUnit, toUnit, fromOperator, toOperator;
             /** @type {TweenDecomposedValue['d']} */
             let fromNumbers, toNumbers;
@@ -673,10 +673,10 @@ export class JSAnimation extends Timer {
             if (toNumbers && fromNumbers && (toNumbers.length !== fromNumbers.length)) {
               // TODO: Check if n should be used instead of 0 for default complex values
               if (fromNumbers.length > toNumbers.length) {
-                toNumbers = fromNumbers.map((/** @type {Number} */_, /** @type {Number} */i) => isUnd(toNumbers[i]) ? 0 : toNumbers[i]);
+                toNumbers = fromNumbers.map((/** @type {number} */_, /** @type {number} */i) => isUnd(toNumbers[i]) ? 0 : toNumbers[i]);
                 toStrings = cloneArray(fromStrings);
               } else {
-                fromNumbers = toNumbers.map((/** @type {Number} */_, /** @type {Number} */i) => isUnd(fromNumbers[i]) ? 0 : fromNumbers[i]);
+                fromNumbers = toNumbers.map((/** @type {number} */_, /** @type {number} */i) => isUnd(fromNumbers[i]) ? 0 : fromNumbers[i]);
                 fromStrings = cloneArray(toStrings);
               }
             }
@@ -803,21 +803,21 @@ export class JSAnimation extends Timer {
     }
     /** @type {TargetsArray} */
     this.targets = parsedTargets;
-    /** @type {String|Number} */
+    /** @type {string|number} */
     this.id = !isUnd(id) ? id : JSAnimationId;
-    /** @type {Number} */
+    /** @type {number} */
     this._duration = iterationDuration === minValue ? minValue : getTotalDuration(iterationDuration, this._loopDelay, this.iterationCount);
     // Swap onRender for noop once so render never tests a mute flag.
     /** @type {Callback<this>} */
     this.onRender = animationMuted ? noop : onRender || animDefaults.onRender;
     // Initialize the tweens in a module function, more constructor code can move setup to a slower V8 tier.
     initTweens(this, iterationDuration);
-    /** @type {Number} */
+    /** @type {number} */
     this._delay = iterationDelay || 0;
     // NOTE: I'm keeping delay values separated from offsets in timelines because delays can override previous tweens and it could be confusing to debug a timeline with overridden tweens and no associated visible delays.
     // this._delay = parent ? 0 : iterationDelay;
     // this._offset += parent ? iterationDelay : 0;
-    /** @type {Number} */
+    /** @type {number} */
     this._iterationDuration = iterationDuration;
 
     if (!this._autoplay && shouldTriggerRender) this.onRender(this);
@@ -834,7 +834,7 @@ export class JSAnimation extends Timer {
   }
 
   /**
-   * @param  {Number} newDuration
+   * @param  {number} newDuration
    * @return {this}
    */
   stretch(newDuration) {
@@ -845,7 +845,7 @@ export class JSAnimation extends Timer {
 
   /**
    * Cancel the animation and revert all the values affected by this animation to their original state
-   * @param {Boolean} [render] Pass false to restore the values without rendering the animation at 0
+   * @param {boolean} [render] Pass false to restore the values without rendering the animation at 0
    * @return {this}
    */
   revert(render = true) {

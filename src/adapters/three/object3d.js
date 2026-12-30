@@ -54,7 +54,7 @@ function getOpacity(o) {
 }
 
 /**
- * @param {Vector3} s
+ * @param {{ x: number, y: number, z: number }} s
  * @return {boolean}
  */
 const hasScale = (s) => !!(s.x && s.y && s.z);
