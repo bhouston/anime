@@ -1,6 +1,5 @@
 import {
   isBrowser,
-  validRgbHslRgx,
   lowerCaseRgx,
   noop,
   noopModifier,
@@ -19,7 +18,7 @@ import {
  * @import { WAAPIAnimation } from '../waapi/waapi.js'
 */
 
-// VerifyScript checks a function together with its own file only, so these values repeat the ones in consts.js.
+// The contracts below need these values, so they repeat the ones in consts.js.
 const minValue = 1e-7;
 const maxValue = 1e12;
 
@@ -120,8 +119,11 @@ export const isOklch = a => stringStartsWith(a, 'oklch(');
  */
 export const isColorFn = a => stringStartsWith(a, 'color(');
 // Make sure boxShadow syntax like 'rgb(255, 0, 0) 0px 0px 6px 0px' is not a valid color type
-/** @param {any} a @return {boolean} */
-export const isCol = a => isHex(a) || ((isRgb(a) || isHsl(a) || isOklab(a) || isOklch(a) || isColorFn(a)) && (a[a.length - 1] === ')' || !validRgbHslRgx.test(a)));
+/**
+ * @param {string} a
+ * @return {boolean}
+ */
+export const isCol = a => isHex(a) || ((isRgb(a) || isHsl(a) || isOklab(a) || isOklch(a) || isColorFn(a)) && (a[a.length - 1] === ')' || !/\)\s*[-.\d]/.test(a)));
 /**
  * @param {any} a
  * @return {boolean}

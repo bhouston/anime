@@ -11,7 +11,7 @@ import {
   fromMs,
 } from './helpers.js';
 
-// VerifyScript checks a class together with its own file only, so this value repeats the one in consts.js.
+// The contracts below need these values, so they repeat the ones in consts.js.
 const minRate = 1e-7;
 const tickNone = 0;
 const tickAuto = 1;

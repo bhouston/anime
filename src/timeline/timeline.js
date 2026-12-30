@@ -134,9 +134,9 @@ const renderFromValue = child => {
 /**
  * Seeks a timer from the tween of its currentTime with the mute of the render, a write of the property always calls its callbacks.
  * @param {Timer} timer
- * @param {Number} time
+ * @param {number} time
  * @param {Tween} _
- * @param {Number} muteCallbacks
+ * @param {number} muteCallbacks
  */
 const seekTimerTarget = (timer, time, _, muteCallbacks) => {
   timer.seek(time, muteCallbacks);
@@ -146,27 +146,27 @@ const seekTimerTarget = (timer, time, _, muteCallbacks) => {
  * @overload
  * @param  {TimerParams} childParams
  * @param  {Timeline} tl
- * @param  {Number} timePosition
+ * @param  {number} timePosition
  * @return {Timer|JSAnimation}
  *
  * @overload
  * @param  {AnimationParams} childParams
  * @param  {Timeline} tl
- * @param  {Number} timePosition
+ * @param  {number} timePosition
  * @param  {TargetsParam} targets
- * @param  {Number} [index]
+ * @param  {number} [index]
  * @param  {TargetsArray} [allTargets]
  * @return {Timer|JSAnimation}
  *
  * @param  {TimerParams|AnimationParams} childParams
  * @param  {Timeline} tl
- * @param  {Number} timePosition
+ * @param  {number} timePosition
  * @param  {TargetsParam} [targets]
- * @param  {Number} [index]
+ * @param  {number} [index]
  * @param  {TargetsArray} [allTargets]
  */
 function addTlChild(childParams, tl, timePosition, targets, index, allTargets) {
-  const isSetter = isNum(childParams.duration) && toMs(/** @type {Number} */(childParams.duration)) <= minValue;
+  const isSetter = isNum(childParams.duration) && toMs(/** @type {number} */(childParams.duration)) <= minValue;
   // Offset the tl position with -minValue for 0 duration animations or .set() calls in order to align their end value with the defined position
   // Place a call or a set before the start on the start, the playhead never goes before it.
   const adjustedPosition = isSetter ? Math.max(timePosition, 0) - minValue : timePosition;
@@ -206,7 +206,7 @@ function initAfterAdd(tl, firstAdded) {
  * @param {Timeline} tl
  * @param {TargetsParam} targets
  * @param {AnimationParams} childParams
- * @param {TimelinePosition|StaggerFunction<Number|String>|TweakRegister} position
+ * @param {TimelinePosition|StaggerFunction<number|string>|TweakRegister} position
  * @param {Timer[]} [added]
  * @return {Timer|null} The first added child
  */
@@ -265,9 +265,9 @@ function addTlAnimation(tl, targets, childParams, position, added) {
  * Adds one synced child.
  * @param {Timeline} tl
  * @param {Tickable|WAAPIAnimation|globalThis.Animation} child
- * @param {TimelinePosition|StaggerFunction<Number|String>} position
- * @param {Boolean} muted
- * @param {String|Number} [id]
+ * @param {TimelinePosition|StaggerFunction<number|string>} position
+ * @param {boolean} muted
+ * @param {string|number} [id]
  * @param {Timer[]} [added]
  */
 function syncChild(tl, child, position, muted, id, added) {
@@ -299,7 +299,7 @@ function addTlTimer(tl, parameters, position) {
 /**
  * @param {Timer} child
  */
-const clearBegan = child => { child.began = false; };
+function clearBegan( child) { child.began = false; }
 
 let TLId = 0;
 
@@ -315,17 +315,17 @@ export class Timeline extends Timer {
     /** @type {Tickable} */
     this._tail;
     ++TLId;
-    /** @type {String|Number} */
+    /** @type {string|number} */
     this.id = !isUnd(parameters.id) ? parameters.id : TLId;
-    /** @type {Number} */
+    /** @type {number} */
     this._duration = 0; // TL duration starts at 0 and grows when adding children
-    /** @type {Record<String, Number>} */
+    /** @type {Record<string, number>} */
     this.labels = Object.create(null);
     const defaultsParams = parameters.defaults;
     const globalDefaults = globals.defaults;
     /** @type {DefaultsParams} */
     this.defaults = defaultsParams ? mergeObjects(defaultsParams, globalDefaults) : globalDefaults;
-    /** @type {Boolean} */
+    /** @type {boolean} */
     this.composition = setValue(parameters.composition, true);
     // Swap onRender for noop once so render never tests a mute flag.
     /** @type {Callback<this>} */
@@ -334,12 +334,12 @@ export class Timeline extends Timer {
     this._ease = tlPlaybackEase ? parseEase(tlPlaybackEase) : null;
     /** @type {Array<Takeover>} */
     this._takeovers = [];
-    /** @type {Number} */
+    /** @type {number} */
     this._takeoverIndex = 0;
     // Keep the tweens that took a property in the current frame on the timeline, a synced timeline renders during the render of its parent.
     /** @type {Array<Tween>} */
     this._changedOwners = [];
-    /** @type {Number} */
+    /** @type {number} */
     this._iterationDuration = 0;
   }
 
@@ -347,7 +347,7 @@ export class Timeline extends Timer {
    * @overload
    * @param {TargetsParam} a1
    * @param {AnimationParams} a2
-   * @param {TimelinePosition|StaggerFunction<Number|String>|TweakRegister} [a3]
+   * @param {TimelinePosition|StaggerFunction<number|string>|TweakRegister} [a3]
    * @return {this}
    *
    * @overload
@@ -357,7 +357,7 @@ export class Timeline extends Timer {
    *
    * @param {TargetsParam|TimerParams} a1
    * @param {TimelinePosition|AnimationParams} a2
-   * @param {TimelinePosition|StaggerFunction<Number|String>|TweakRegister} [a3]
+   * @param {TimelinePosition|StaggerFunction<number|string>|TweakRegister} [a3]
    */
   add(a1, a2, a3) {
     const isAnim = isObj(a2);
@@ -389,7 +389,7 @@ export class Timeline extends Timer {
    * Schedules a timer or animation on this timeline. Pass a target, an array of targets,
    * or an object with `target`, optional `id`, and optional `muted` properties.
    * @param {TimelineSyncTarget|Array<TimelineSyncTarget>|TimelineSyncParams} [synced]
-   * @param {TimelinePosition|StaggerFunction<Number|String>} [position]
+   * @param {TimelinePosition|StaggerFunction<number|string>} [position]
    * @return {this}
    */
   sync(synced, position) {
@@ -401,7 +401,7 @@ export class Timeline extends Timer {
     const multiple = isArr(target);
     if (isUnd(target) || !multiple && target && isUnd(target.pause)) return this;
     /**
-     * @param {TimelinePosition|StaggerFunction<Number|String>} resolved
+     * @param {TimelinePosition|StaggerFunction<number|string>} resolved
      * @param {TimelineSyncParams} [options]
      */
     const build = (resolved, options = parameters) => {
@@ -430,7 +430,7 @@ export class Timeline extends Timer {
   /**
    * @param  {TargetsParam} targets
    * @param  {SetParams} parameters
-   * @param  {TimelinePosition|StaggerFunction<Number|String>|TweakRegister} [position]
+   * @param  {TimelinePosition|StaggerFunction<number|string>|TweakRegister} [position]
    * @return {this}
    */
   set(targets, parameters, position) {
@@ -466,7 +466,7 @@ export class Timeline extends Timer {
 
   /**
    * Names a timeline position for use in later additions. Reusing a name updates its position.
-   * @param {String} labelName
+   * @param {string} labelName
    * @param {TimelinePosition} [position]
    * @return {this}
    */
@@ -480,7 +480,7 @@ export class Timeline extends Timer {
 
   /**
    * @param  {TargetsParam} targets
-   * @param  {String} [propertyName]
+   * @param  {string} [propertyName]
    * @return {this}
    */
   remove(targets, propertyName) {
@@ -489,7 +489,7 @@ export class Timeline extends Timer {
   }
 
   /**
-   * @param  {Number} newDuration
+   * @param  {number} newDuration
    * @return {this}
    */
   stretch(newDuration) {
@@ -514,11 +514,11 @@ export class Timeline extends Timer {
 
   /**
    * @internal
-   * @param {Number} time
-   * @param {Number} muteCallbacks
-   * @param {Number} internalRender
+   * @param {number} time
+   * @param {number} muteCallbacks
+   * @param {number} internalRender
    * @param {tickModes} tickMode
-   * @param {Number} previousIteration The iteration of the timeline before its own render
+   * @param {number} previousIteration The iteration of the timeline before its own render
    */
   renderChildren(time, muteCallbacks, internalRender, tickMode, previousIteration) {
     const tlIsRunningBackwards = this.backwards;
@@ -596,7 +596,7 @@ export class Timeline extends Timer {
 
   /**
    * @internal
-   * @param {Number} time
+   * @param {number} time
    */
   updateTakeovers(time) {
     updateTimelineTakeovers(this, time);
@@ -606,7 +606,7 @@ export class Timeline extends Timer {
    * @internal
    * @param  {Tween} sibling
    * @param  {JSAnimation} animation
-   * @param  {Number} tweenStartTime
+   * @param  {number} tweenStartTime
    * @return {Tween}
    */
   getSiblingAtCut(sibling, animation, tweenStartTime) {
@@ -617,9 +617,9 @@ export class Timeline extends Timer {
    * @internal
    * @param  {Tween} sibling
    * @param  {JSAnimation} animation
-   * @param  {Number} tweenStartTime
-   * @param  {Number} [sampledTime] The time of the last sample of the sibling
-   * @return {Number} The time of the timeline at which the sibling is sampled
+   * @param  {number} tweenStartTime
+   * @param  {number} [sampledTime] The time of the last sample of the sibling
+   * @return {number} The time of the timeline at which the sibling is sampled
    */
   sampleAtCut(sibling, animation, tweenStartTime, sampledTime) {
     const cutTime = getCutTime(animation, tweenStartTime);
@@ -631,7 +631,7 @@ export class Timeline extends Timer {
    * @internal
    * @param {Tween} tween
    * @param {Tween} prevSibling
-   * @param {Number} tweenStartTime
+   * @param {number} tweenStartTime
    */
   addTakeover(tween, prevSibling, tweenStartTime) {
     addTimelineTakeover(tween, prevSibling, tweenStartTime);
@@ -668,7 +668,7 @@ export class Timeline extends Timer {
 
   /**
    * @internal
-   * @param {Number} duration
+   * @param {number} duration
    */
   updateDuration(duration) {
     updateTimelineDuration(this, duration);
@@ -677,7 +677,7 @@ export class Timeline extends Timer {
   /**
    * Updates the duration and the takeovers after a child stretches alone or loses tweens.
    * @internal
-   * @param {Number} [duration]
+   * @param {number} [duration]
    */
   updateDurationAndTakeovers(duration) {
     updateTimelineDuration(this, duration);
@@ -698,7 +698,7 @@ export class Timeline extends Timer {
   }
 
   /**
-   * @param  {Boolean} [softReset]
+   * @param  {boolean} [softReset]
    * @return {this}
    */
   reset(softReset = false) {
@@ -709,7 +709,7 @@ export class Timeline extends Timer {
   }
 
   /**
-   * @param {Boolean} [render] Pass false to restore the values without rendering the timeline at 0
+   * @param {boolean} [render] Pass false to restore the values without rendering the timeline at 0
    * @return {this}
    */
   revert(render = true) {

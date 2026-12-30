@@ -217,7 +217,15 @@ const registerCameraProp = (apiName, gate) => {
     gate,
   );
 };
+/**
+ * @param {{ isPerspectiveCamera?: boolean, isOrthographicCamera?: boolean }} t
+ * @return {boolean}
+ */
 const isPerspective = (t) => !!t.isPerspectiveCamera;
+/**
+ * @param {{ isPerspectiveCamera?: boolean, isOrthographicCamera?: boolean }} t
+ * @return {boolean}
+ */
 const isOrthographic = (t) => !!t.isOrthographicCamera;
 registerCameraProp('fov', isPerspective);
 registerCameraProp('aspect', isPerspective);
@@ -226,6 +234,10 @@ registerCameraProp('right', isOrthographic);
 registerCameraProp('top', isOrthographic);
 registerCameraProp('bottom', isOrthographic);
 // Register the props that both camera types share.
+/**
+ * @param {{ isPerspectiveCamera?: boolean, isOrthographicCamera?: boolean }} t
+ * @return {boolean}
+ */
 const isCamera = (t) => !!t.isPerspectiveCamera || !!t.isOrthographicCamera;
 registerCameraProp('near', isCamera);
 registerCameraProp('far', isCamera);

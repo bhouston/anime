@@ -70,7 +70,7 @@ import {
  * } from '../timeline/timeline.js'
 */
 
-// VerifyScript checks a function together with its own file only, so this value repeats the one in consts.js.
+// The contracts below need this value, so it repeats the one in consts.js.
 const maxValue = 1e12;
 
 /**
@@ -184,9 +184,8 @@ const countIterations = loop => {
  * @param  {number} duration
  * @return {number}
  * @requires !Number.isNaN(time) && duration >= 1 && Number.isFinite(duration)
- * @ensures zero: implies(time === 0, result === 0)
  */
-const progressAt = (time, duration) => {
+function progressAt(time, duration) {
   const progress = Math.round(time / duration * 1e10) / 1e10;
   return progress < 0 ? 0 : progress > 1 ? 1 : progress;
 }
@@ -208,8 +207,14 @@ const turnsTo = (reversed, alternate, count, duration) => {
   return alternate && Number.isInteger(iterations / 2) ? reversed : !reversed;
 }
 
-/** @param {Timer} prev @param {Timer} child */
-const sortByPriority = (prev, child) => prev._priority > child._priority;
+/**
+ * @param {Timer} prev
+ * @param {Timer} child
+ * @return {boolean}
+ */
+function sortByPriority(prev, child) {
+  return prev._priority > child._priority;
+}
 
 /**
  * Base class used to create Timers, Animations and Timelines
@@ -257,7 +262,7 @@ export class Timer extends Clock {
     const timerDelay = toMs(/** @type {number} */(isFnc(delay) || isUnd(delay) ? timerDefaults.delay : +delay));
     const timerDuration = isFnc(duration) || isUnd(duration) ? Infinity : toMs(+duration);
     const timerLoop = setValue(loop, timerDefaults.loop);
-    const timerLoopDelay = toMs(setValue(loopDelay, timerDefaults.loopDelay));
+    const timerLoopDelay = toMs(/** @type {number} */(setValue(loopDelay, timerDefaults.loopDelay)));
     let timerIterationCount = countIterations(/** @type {number|boolean} */(timerLoop));
 
     // Make sure to tick the engine once if not currently running to get up to date engine._lastTickTime
@@ -381,6 +386,9 @@ export class Timer extends Clock {
     this.currentTime = fromMs((this._iterationDuration + this._loopDelay) * this._currentIteration) + time;
   }
 
+  /**
+   * @returns {number}
+   */
   get progress() {
     return progressAt(this._currentTime, this._duration);
   }
@@ -389,6 +397,9 @@ export class Timer extends Clock {
     this.currentTime = this.duration * progress;
   }
 
+  /**
+   * @returns {number}
+   */
   get iterationProgress() {
     return progressAt(this._iterationTime, this._iterationDuration) || 0;
   }

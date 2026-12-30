@@ -101,6 +101,23 @@ const preventDefault = e => {
   if (e.cancelable) e.preventDefault();
 }
 
+/**
+ * Whether a coordinate is outside a range
+ * @param  {number} v
+ * @param  {number} min
+ * @param  {number} max
+ * @return {boolean}
+ */
+const isOutside = (v, min, max) => v < min || v > max;
+
+/**
+ * 0 if no axis is outside, 1 for x, 2 for y, 3 for both
+ * @param  {boolean} x
+ * @param  {boolean} y
+ * @return {number}
+ */
+const outsideAxes = (x, y) => x && !y ? 1 : !x && y ? 2 : x && y ? 3 : 0;
+
 class Transforms {
   /**
    * @param {DOMTarget|DOMProxy} $el
@@ -635,9 +652,7 @@ export class Draggable {
     if (!this.contained) return 0;
     const [ bt, br, bb, bl ] = bounds;
     const [ dx, dy ] = this.disabled;
-    const obx = !dx && x < bl || !dx && x > br;
-    const oby = !dy && y < bt || !dy && y > bb;
-    return obx && !oby ? 1 : !obx && oby ? 2 : obx && oby ? 3 : 0;
+    return outsideAxes(!dx && isOutside(x, bl, br), !dy && isOutside(y, bt, bb));
   }
 
   refresh() {

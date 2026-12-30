@@ -15,16 +15,6 @@ import {
 */
 
 /**
- * @param  {number} t
- * @param  {number} x0
- * @param  {number} x1
- * @param  {number} y0
- * @param  {number} y1
- * @return {number}
- */
-const interpolate = (t, x0, x1, y0, y1) => y0 + (y1 - y0) * (t - x0) / (x1 - x0);
-
-/**
  * Builds the piecewise linear ease, returns none without points. irregular reuses it for its curve.
  * @param  {...(String|Number)} args - Points
  * @return {EasingFunction}
@@ -55,7 +45,7 @@ export const linearFactory = (...args) => {
       if (t <= currentX) {
         const prevX = xPoints[i - 1];
         const prevY = yPoints[i - 1];
-        return interpolate(t, prevX, currentX, prevY, yPoints[i]);
+        return prevY + (yPoints[i] - prevY) * (t - prevX) / (currentX - prevX);
       }
     }
     return yPoints[yPoints.length - 1];

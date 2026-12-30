@@ -20,6 +20,11 @@ import {
 
 /** @import { PropDescriptor } from './helpers.js' */
 
+/**
+ * @template T
+ * @param {T} t
+ * @return {T}
+ */
 const identity = (t) => t;
 const getMaterial = (t) => t.material;
 

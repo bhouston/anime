@@ -9,7 +9,6 @@ import {
 
 import {
   isFnc,
-  isNum,
   isStr,
   isObj,
   isUnd,
@@ -66,13 +65,13 @@ let graphemeSegmenter = null;
 let $splitTemplate = null;
 
 /**
- * @param  {Segment} seg
- * @return {Boolean}
+ * @param  {{ isWordLike?: boolean, segment: string }} seg
+ * @return {boolean}
  */
 const isSegmentWordLike = seg => {
   return seg.isWordLike ||
          seg.segment === ' ' || // Consider spaces as words first, then handle them diffrently later
-         isNum(+seg.segment);   // Safari doesn't considers numbers as words
+         !Number.isNaN(Number(seg.segment));   // Safari doesn't considers numbers as words
 }
 
 /**
