@@ -105,6 +105,7 @@ const linearToSrgbChannel = linear => {
  * @requires 0 <= c && c <= 1
  * @ensures zero: implies(c === 0, result === 0)
  * @ensures dark: implies(c <= .04045, result === c / 12.92)
+ * @ensures positive: result >= 0
  */
 const srgbToLinear = c => c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4);
 

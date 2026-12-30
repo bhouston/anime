@@ -220,11 +220,13 @@ const registerCameraProp = (apiName, gate) => {
 /**
  * @param {{ isPerspectiveCamera?: boolean, isOrthographicCamera?: boolean }} t
  * @return {boolean}
+ * @ensures result === (t.isPerspectiveCamera === true)
  */
 const isPerspective = (t) => !!t.isPerspectiveCamera;
 /**
  * @param {{ isPerspectiveCamera?: boolean, isOrthographicCamera?: boolean }} t
  * @return {boolean}
+ * @ensures result === (t.isOrthographicCamera === true)
  */
 const isOrthographic = (t) => !!t.isOrthographicCamera;
 registerCameraProp('fov', isPerspective);
@@ -237,6 +239,7 @@ registerCameraProp('bottom', isOrthographic);
 /**
  * @param {{ isPerspectiveCamera?: boolean, isOrthographicCamera?: boolean }} t
  * @return {boolean}
+ * @ensures result === (t.isPerspectiveCamera === true || t.isOrthographicCamera === true)
  */
 const isCamera = (t) => !!t.isPerspectiveCamera || !!t.isOrthographicCamera;
 registerCameraProp('near', isCamera);

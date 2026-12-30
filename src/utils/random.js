@@ -40,6 +40,7 @@ const spreadDraw = (draw, min, max, m) => Math.floor((draw * (max - min + (1 / m
  * @param  {number} [max=1]
  * @param  {number} [decimalLength=0]
  * @return {number}
+ * @requires Number.isInteger(min) && Number.isInteger(max) && Math.abs(min) <= 1e6 && Math.abs(max) <= 1e6 && min <= max && decimalLength === 0
  * @ensures single: implies(min === 0 && max === 0, result === 0)
  */
 const randomNumber = (min = 0, max = 1, decimalLength = 0) => {

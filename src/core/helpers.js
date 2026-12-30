@@ -122,6 +122,7 @@ export const isColorFn = a => stringStartsWith(a, 'color(');
 /**
  * @param {string} a
  * @return {boolean}
+ * @ensures short: implies(a.length < 3, !result)
  */
 export const isCol = a => isHex(a) || ((isRgb(a) || isHsl(a) || isOklab(a) || isOklch(a) || isColorFn(a)) && (a[a.length - 1] === ')' || !/\)\s*[-.\d]/.test(a)));
 /**

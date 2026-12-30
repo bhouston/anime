@@ -67,6 +67,8 @@ let $splitTemplate = null;
 /**
  * @param  {{ isWordLike?: boolean, segment: string }} seg
  * @return {boolean}
+ * @ensures space: implies(seg.segment === ' ', result)
+ * @ensures word: implies(seg.isWordLike === true, result)
  */
 const isSegmentWordLike = seg => {
   return seg.isWordLike ||

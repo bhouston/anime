@@ -298,6 +298,7 @@ function addTlTimer(tl, parameters, position) {
 
 /**
  * @param {Timer} child
+ * @ensures child.began === false
  */
 function clearBegan( child) { child.began = false; }
 

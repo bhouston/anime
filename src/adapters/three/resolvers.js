@@ -24,6 +24,7 @@ import {
  * @template T
  * @param {T} t
  * @return {T}
+ * @ensures Object.is(result, t)
  */
 const identity = (t) => t;
 const getMaterial = (t) => t.material;

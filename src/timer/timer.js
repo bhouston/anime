@@ -184,6 +184,8 @@ const countIterations = loop => {
  * @param  {number} duration
  * @return {number}
  * @requires !Number.isNaN(time) && duration >= 1 && Number.isFinite(duration)
+ * @ensures implies(time === 0, result === 0)
+ * @ensures Number.isNaN(result) || 0 <= result && result <= 1
  */
 function progressAt(time, duration) {
   const progress = Math.round(time / duration * 1e10) / 1e10;
@@ -211,6 +213,8 @@ const turnsTo = (reversed, alternate, count, duration) => {
  * @param {Timer} prev
  * @param {Timer} child
  * @return {boolean}
+ * @ensures implies(prev._priority === child._priority, !result)
+ * @ensures implies(prev._priority > child._priority, result)
  */
 function sortByPriority(prev, child) {
   return prev._priority > child._priority;
@@ -388,6 +392,8 @@ export class Timer extends Clock {
 
   /**
    * @returns {number}
+   * @requires !Number.isNaN(this._currentTime) && this._duration >= 1 && Number.isFinite(this._duration)
+   * @ensures zero: implies(this._currentTime === 0, result === 0)
    */
   get progress() {
     return progressAt(this._currentTime, this._duration);
@@ -399,6 +405,8 @@ export class Timer extends Clock {
 
   /**
    * @returns {number}
+   * @requires !Number.isNaN(this._iterationTime) && this._iterationDuration >= 1 && Number.isFinite(this._iterationDuration)
+   * @ensures zero: implies(this._iterationTime === 0, result === 0)
    */
   get iterationProgress() {
     return progressAt(this._iterationTime, this._iterationDuration) || 0;

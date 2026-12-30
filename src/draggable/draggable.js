@@ -107,6 +107,8 @@ const preventDefault = e => {
  * @param  {number} min
  * @param  {number} max
  * @return {boolean}
+ * @requires min <= max && !Number.isNaN(v)
+ * @ensures result === !(min <= v && v <= max)
  */
 const isOutside = (v, min, max) => v < min || v > max;
 
@@ -115,6 +117,9 @@ const isOutside = (v, min, max) => v < min || v > max;
  * @param  {boolean} x
  * @param  {boolean} y
  * @return {number}
+ * @ensures none: (result === 0) === (!x && !y)
+ * @ensures x: (result === 1 || result === 3) === x
+ * @ensures y: (result === 2 || result === 3) === y
  */
 const outsideAxes = (x, y) => x && !y ? 1 : !x && y ? 2 : x && y ? 3 : 0;
 

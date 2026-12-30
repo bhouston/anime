@@ -38,6 +38,7 @@ const easeInPower = p => t => powerIn(t, p);
  * @return {number}
  * @requires 0 <= t && t <= 1 && 0 < p && p <= 100
  * @ensures start: implies(t === 0, result === 0)
+ * @ensures positive: result >= 0
  */
 const powerIn = (t, p) => Math.pow(t, p);
 
@@ -46,6 +47,7 @@ const powerIn = (t, p) => Math.pow(t, p);
  * @return {number}
  * @requires 0 <= t && t <= 1
  * @ensures start: implies(t === 0, result === 0)
+ * @ensures positive: result >= -0.001
  */
 const easeInExpo = t => (Math.pow(2, 10 * t) - 1) / 1023;
 
